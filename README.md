@@ -86,6 +86,14 @@ Fișierele modificate se încarcă direct în acest repository (Add file → Upl
 
 ## Changelog
 
+**v53** — Conversație: traducător română ⇄ franceză, față în față.
+- **„Conversație”** în fila Vorbește, cu cheia ta Claude. Vorbești sau scrii în română, telefonul spune în franceză și ascultă singur răspunsul, apoi îl arată tradus. Un singur buton mare comută sensul. Preluat din Karteikarten v142–v145.
+- **Pentru franceză:** *vous* sau *tu*, reținut; genul celui care vorbește, luat din text (*sunt obosită → je suis fatiguée*), fără forme cu „(e)”, care nu se pot citi cu voce tare; atenție la numerele care sună asemănător (*deux heures / douze heures*).
+- **„Deschidere”**: o frază fixă, fără cost, care îi spune interlocutorului că traduci cu telefonul și îl roagă să vorbească rar.
+- **Nimic nu se pierde:** ce s-a auzit și nu s-a tradus rămâne pe ecran, cu „Tradu din nou”. Ecranul rămâne aprins cât durează conversația, unde browserul permite.
+- **Acces rapid:** apăsare lungă pe iconița aplicației instalate → „Conversație”.
+- Testat cu microfon, voce și AI simulate. Calitatea traducerii și microfonul pe telefon nu sunt verificate; fraza de deschidere așteaptă un vorbitor nativ.
+
 **v52** — vocabularul: 3.677 de intrări (3.542 vechi + 135 noi).
 - **135 de cuvinte de bază** care lipseau (*dire, écouter, passer, été, jupe, métro, quelqu'un…*), cu ID-uri noi `FR-xxxx`. Neverificate încă de un vorbitor nativ.
 - **131 de cuvinte mutate de nivel**: 117 de bază coborâte, aproape toate la A1 sau A2 (zilele, lunile, *fourchette, janvier*), 14 urcate la B1 (*capitaine, meurtre*). ID-ul nu se schimbă, deci nici progresul.

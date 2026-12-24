@@ -1,6 +1,6 @@
 /* „J'apprends le roumain”: pagina pentru francofoni care invata romana. Interfata e in franceza.
    Datele sunt in roumain-data.js, partea comuna cu pagina franceza in commun.js. */
-const APP_VERSION = 'v52'; // aceeasi ca in index.html si sw.js
+const APP_VERSION = 'v53'; // aceeasi ca in index.html si sw.js
 const $ = (id) => document.getElementById(id);
 const esc = escapeHtml;
 const ro = (t) => `<span lang="ro">${esc(t)}</span>`;
