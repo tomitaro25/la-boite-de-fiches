@@ -24,7 +24,7 @@ let newPerDay = 10;
 let prefs = { dir:'mixed', themes:[] };
 const cleanPrefs = (o)=> !isPlainObject(o) ? null : {
   dir: ['mixed','ro-fr','fr-ro'].includes(o.dir) ? o.dir : 'mixed',
-  themes: Array.isArray(o.themes) ? o.themes.filter(t => THEMES[t]) : [],
+  themes: Array.isArray(o.themes) ? o.themes.filter(t => Object.hasOwn(THEMES, t)) : [],
   newPerDay: [5,10,15,20].includes(o.newPerDay) ? o.newPerDay : 10
 };
 function loadAll(){
@@ -89,7 +89,7 @@ const needsDe = (n) => n >= 20 && (n % 100 === 0 || n % 100 >= 20);
 /* Orice intrebare are aceeasi forma:
    { id, kind, label, main (html), say, opts:[{ html, ok, say }], rule (html), full (html dupa raspuns), cls, three, word } */
 const optRo = (t, ok, say = t) => ({ html: ro(t), ok, say });
-const optFr = (t, ok) => ({ html: esc(t), ok });
+const optFr = (t, ok) => ({ html: esc(t.replace(/ \(sujet\)/g, '')), ok }); // „(sujet)” ajuta numai de la franceza la romana
 const uniq = (list) => [...new Set(list)];
 const pickOthers = (list, n) => shuffle(uniq(list)).slice(0, n);
 const parts = (s) => s.replace(/\([^)]*\)/g, '').split(/[,;]/).map(x => x.trim().toLowerCase()).filter(Boolean);
@@ -139,9 +139,9 @@ const buildArticle = () => pickSkill('art', ARTICLE_WORDS.map(w => ({ key: w.id,
 /* un / o, doi / doua: cele trei genuri */
 const genderRule = (w) => (w.g === 'm' ? 'Masculin : « un » puis « doi ». Surtout des personnes, des animaux et des arbres.'
   : w.g === 'n' ? 'Neutre : « un » comme un masculin, puis « două » comme un féminin. Surtout des objets.'
-  : 'Féminin : « o » puis « două ». Presque tous les noms en -ă sont féminins.');
+  : 'Féminin : « o » puis « două ». ' + (w.ro.endsWith('ă') ? 'Presque tous les noms en -ă sont féminins.' : /(ie|ea)$/.test(w.ro) ? 'Les noms en -ie et en -ea sont presque toujours féminins.' : 'La terminaison n’aide pas ici : apprends le mot avec « o ».'));
 const buildGender = () => pickSkill('gen', WORDS.filter(w => countable(w) && !w.ro.includes(' ')).map(w => ({ key: w.id, make: ()=>({
-  word: w, three: true, label: w.fr, main: ro(w.ro), len: w.ro.length, cls: w.g, full: `${ro(`${UN[w.g]} ${w.ro}`)}, ${ro(`${DOI[w.g]} ${w.pl}`)}`, say: `${UN[w.g]} ${w.ro}, ${DOI[w.g]} ${w.pl}`,
+  word: w, three: true, label: `${w.fr} : quel genre en roumain ?`, main: ro(w.ro), len: w.ro.length, cls: w.g, full: `${ro(`${UN[w.g]} ${w.ro}`)}, ${ro(`${DOI[w.g]} ${w.pl}`)}`, say: `${UN[w.g]} ${w.ro}, ${DOI[w.g]} ${w.pl}`,
   opts: [['m','masculin'],['n','neutre'],['f','féminin']].map(([g, t]) => ({ html: `${ro(`${UN[g]}, ${DOI[g]}`)}<small>${t}</small>`, ok: w.g === g, g })),
   rule: genderRule(w) }) })));
 
@@ -155,7 +155,7 @@ function wrongPlurals(w){
 function pluralRule(w){
   const p = w.pl, stem = w.ro.replace(/[aăeu]$/, '');
   if(p === w.ro) return 'Même forme au singulier et au pluriel.';
-  const end = /uri$/.test(p) ? 'Pluriel en -uri : toujours des noms neutres ou féminins.' : /le$/.test(p) && /[ae]a?$/.test(w.ro) ? 'Pluriel en -le.' : /e$/.test(p) ? 'Pluriel en -e.' : /ă$/.test(p) ? 'Pluriel irrégulier.' : 'Pluriel en -i : ce -i final est souvent à peine soufflé.';
+  const end = /uri$/.test(p) && !/ur[ăe]?$/.test(w.ro) ? 'Pluriel en -uri : toujours des noms neutres ou féminins.' : /le$/.test(p) && /(a|zi)$/.test(w.ro) ? 'Pluriel en -le.' : /e$/.test(p) ? 'Pluriel en -e.' : /ă$/.test(p) ? 'Pluriel irrégulier.' : 'Pluriel en -i : ce -i final est souvent à peine soufflé.';
   return end + (p.startsWith(stem) ? '' : ' Une lettre change aussi à l’intérieur du mot.');
 }
 const buildPlural = () => pickSkill('plu', PLURAL_WORDS.map(w => ({ key: w.id, make: ()=>({
@@ -166,16 +166,16 @@ const buildPlural = () => pickSkill('plu', PLURAL_WORDS.map(w => ({ key: w.id, m
 const SOUNDS = [
   ['ă', 'casă', '« e » de « le »', ['« a » de « chat »', '« é » de « thé »'], 'La bouche est détendue, comme pour « euh ».'],
   ['â', 'pâine', 'un son qui n’existe pas en français', ['« a » de « pâte »', '« ou » de « fou »'], 'Entre « i » et « ou » : dis « i » en reculant la langue. « â » et « î » se prononcent pareil.'],
-  ['ș', 'șase', '« ch » de « chat »', ['« s » de « sac »', '« ts » de « tsar »'], 'La petite virgule sous le s change tout.'],
-  ['ț', 'țară', '« ts » de « tsar »', ['« t » de « table »', '« ch » de « chat »'], 'La petite virgule sous le t change tout.'],
+  ['ș', 'șase', '« ch » de « chat »', ['« s » de « sac »', '« ts » de « tsar »'], 'Sans la virgule, « s » se lit comme dans « sac ».'],
+  ['ț', 'țară', '« ts » de « tsar »', ['« t » de « table »', '« ch » de « chat »'], 'Sans la virgule, « t » se lit comme dans « table ».'],
   ['ci', 'cinci', '« tch » de « tchin-tchin »', ['« s » de « cinq »', '« k » de « kilo »'], '« ce » et « ci » commencent par « tch ».'],
   ['che', 'cheie', '« k » de « képi »', ['« ch » de « chez »', '« tch » de « tchèque »'], '« che » et « chi » se lisent avec « k » : « ochi » se dit « oki », avec un i très bref.'],
   ['ge', 'geacă', '« dj » de « djinn »', ['« j » de « jour »', '« g » de « gare »'], '« ge » et « gi » commencent par « dj ».'],
   ['j', 'joi', '« j » de « jour »', ['« dj » de « djinn »', '« y » de « yoga »'], 'Comme en français.'],
   ['u', 'unu', '« ou » de « fou »', ['« u » de « lune »', '« un » de « brun »'], 'Le « u » français n’existe pas en roumain.'],
   ['e', 'este', '« yé »', ['« é » de « été »', '« e » muet'], 'Au début de « este, el, ea, ei, ele, eu », on entend un petit « y ».'],
-  ['oa', 'noapte', '« oua » de « ouate »', ['« o » puis « a », bien séparés', '« oi » de « noix », sans le « a »'], 'Une seule syllabe, très courante : « soare, floare, noapte ».'],
-  ['i', 'bani', 'un « i » à peine soufflé', ['« i » bien marqué, comme « lit »', 'rien du tout, le i est muet'], 'Le -i final après une consonne ne forme pas de syllabe : « bani » se dit presque « ban ».'],
+  ['oa', 'noapte', '« oua » de « ouate »', ['« o » puis « a », bien séparés', '« o » de « note »'], 'Une seule syllabe, très courante : « soare, floare, noapte ».'],
+  ['i', 'bani', 'un « i » à peine soufflé', ['« i » bien marqué, comme « lit »', 'rien du tout, le i est muet'], 'À la fin d’un nom au pluriel, le -i après une consonne ne forme en général pas de syllabe : on dit presque « bann », avec un i très bref.'],
   ['un', 'bun', '« oune », on entend le n', ['« un » de « brun »', '« u » de « bu »'], 'Pas de voyelles nasales : « an » se dit « ane », « bun » se dit « boune ».'],
   ['t', 'pat', 'on entend bien le t', ['le t est muet, comme dans « chat »', '« ts » de « tsar »'], 'Les consonnes finales se prononcent toujours.'],
   ['r', 'rău', 'roulé avec le bout de la langue', ['dans la gorge, comme à Paris', 'presque muet'], 'Comme en italien ou en espagnol.'],
@@ -190,7 +190,6 @@ const buildSounds = () => pickSkill('son', SOUNDS.map(([part, w, good, bad, why]
 } })));
 
 /* ascultare: cere o voce romaneasca */
-const plain = (t) => normalizeText(t);
 function likeness(a, b){ // cate litere comune la inceput si la sfarsit
   let i = 0, j = 0;
   while(i < a.length && a[i] === b[i]) i++;
@@ -212,9 +211,9 @@ const buildVerbs = () => pickSkill('ver', RO_VERBES.flatMap(v => ['pres','subj']
   const pool = v[t].concat(v.pres, v.subj, v.pp).filter(x => x !== good);
   const must = t === 'subj' && v.pres[p] !== good ? [v.pres[p]] : [];
   const bad = must.concat(pickOthers(pool.filter(x => !must.includes(x)), 3 - must.length));
-  return { label: `${v.inf} (${v.fr})${t === 'subj' ? ', après « să »' : ', au présent'}`, main: `${ro(lead)} <span class="blank"></span>`, full: ro(`${lead} ${good}`), len: lead.length + 8, say: `${lead.replace(/,.*/, '')} ${good}`.replace(/^(.* să),.*$/, '$1'),
+  return { label: `${v.inf}, ${v.fr} : ${t === 'subj' ? 'après « să »' : 'au présent'}`, main: `${ro(lead)} <span class="blank"></span>`, full: ro(`${lead} ${good}`), len: lead.length + 8, say: `${lead.replace(/,.*/, '')} ${good}`.replace(/^(.* să),.*$/, '$1'),
     opts: shuffle([optRo(good, true), ...bad.map(x => optRo(x, false))]),
-    rule: `${t === 'subj' ? 'Là où le français met un infinitif, le roumain met « să » et conjugue. La forme change surtout à la 3ᵉ personne.<br>' : ''}${ro(v[t].join(', '))}${v.note ? '<br>' + esc(v.note) : ''}` };
+    rule: `${t === 'subj' ? 'Là où le français met un infinitif, le roumain met « să » et conjugue. La forme change surtout à la 3ᵉ personne.<br>' : ''}${ro(['eu','tu','el/ea','noi','voi','ei/ele'].map((x, i) => `${x}${t === 'subj' ? ' să' : ''} ${v[t][i]}`).join(', '))}${v.note ? '<br>' + esc(v.note) : ''}` };
 } }))));
 
 /* numere, preturi, ore */
@@ -230,20 +229,20 @@ function hourRo(h, m){
 const buildNumbers = () => pickSkill('num', [
   ...[0,1,2].map(i => ({ key: 'lire' + i, make: ()=>{ const n = i ? rnd(20, 99) : rnd(11, 19), w = (x) => numRo(x);
     return { label:'Quel est ce nombre ?', main: ro(w(n)), len: w(n).length, say: w(n), opts: shuffle([optFr(String(n), true), ...numberChoices(n, String).map(x => optFr(x, false))]),
-      rule: n < 20 ? 'De 11 à 19, on ajoute « -sprezece » (« vers dix ») : unu, unsprezece.' : 'Les dizaines, puis « și » (et), puis l’unité. Pas de 70 ni de 90 compliqués !' }; } })),
+      rule: n < 20 ? 'De 11 à 19, on ajoute « -sprezece » (« vers dix ») : unu, unsprezece.' : 'Les dizaines, puis « și » (et), puis l’unité. Pas de 70 ni de 90 compliqués !', ...(n >= 20 && n % 10 === 0 ? { rule:'Dizaine ronde : le chiffre, puis « zeci » (dizaines).' } : {}) }; } })),
   ...[0,1,2].map(i => ({ key: 'dire' + i, make: ()=>{ const n = i === 2 ? rnd(100, 999) : rnd(21, 99), w = (x) => numRo(x);
-    return { label:'En roumain', main: String(n), len: 4, full: ro(w(n)), say: w(n), opts: shuffle([optRo(w(n), true), ...numberChoices(n, w).map(x => optRo(x, false))]),
-      rule: n >= 100 ? '« o sută », mais « două sute, trei sute » : « sută » est féminin.' : 'Les dizaines, puis « și » (et), puis l’unité.' }; } })),
+    return { label:'En roumain', main: String(n), len: 4, full: `${n} = ${ro(w(n))}`, say: w(n), opts: shuffle([optRo(w(n), true), ...numberChoices(n, w).map(x => optRo(x, false))]),
+      rule: n >= 100 ? '« o sută », mais « două sute, trei sute » : « sută » est féminin.' : n % 10 === 0 ? 'Dizaine ronde : le chiffre, puis « zeci » (dizaines).' : 'Les dizaines, puis « și » (et), puis l’unité.' }; } })),
   ...[0,1,2,3].map(i => ({ key: 'prix' + i, make: ()=>{
     const n = i % 2 ? rnd(3, 19) : shuffle([rnd(22, 99), rnd(120, 190), 100, 200, 50])[0], de = needsDe(n), f = (x, d) => `${numRo(x)} ${d ? 'de lei' : 'lei'}`;
     const o = n < 20 ? n + 1 : n === 100 || n === 200 ? n + 5 : n + 1, od = needsDe(o);
-    return { label:'Dis le prix', main: `${n} lei`, len: 6, full: ro(f(n, de)), say: f(n, de), opts: shuffle([optRo(f(n, de), true), optRo(f(n, !de), false, null), optRo(f(o, od), false), optRo(f(o, !od), false, null)]),
-      rule: de ? 'À partir de 20, il faut « de » entre le nombre et le nom : <span lang="ro">douăzeci de lei</span>.' : 'Jusqu’à 19, pas de « de » : <span lang="ro">nouăsprezece lei</span>.' };
+    return { label:'Dis le prix', main: `${n} lei`, len: 6, full: `${n} lei = ${ro(f(n, de))}`, say: f(n, de), opts: shuffle([optRo(f(n, de), true), optRo(f(n, !de), false, null), optRo(f(o, od), false), optRo(f(o, !od), false, null)]),
+      rule: n > 100 ? 'Après une centaine, on regarde la fin : 105 lei, mais 120 de lei.' : de ? 'De 20 à 100, il faut « de » entre le nombre et le nom : <span lang="ro">douăzeci de lei</span>.' : 'Jusqu’à 19, pas de « de » : <span lang="ro">nouăsprezece lei</span>.' };
   } })),
   ...[0,1,2,3].map(i => ({ key: 'heure' + i, make: ()=>{
     const h = rnd(1, 12), m = [0, [15, 45][rnd(0, 1)], 30, [10, 20, 50, 55][rnd(0, 3)]][i], t = hourRo(h, m);
     const bad = [hourRo(h % 12 + 1, m), hourRo(h, (m + 30) % 60), hourRo(h, m === 15 ? 30 : 15), hourRo((h + 10) % 12 + 1, m)].filter(x => x !== t);
-    return { label:'Quelle heure est-il ?', main: `${h} h${m ? ' ' + String(m).padStart(2, '0') : ''}`, len: 6, full: ro(t), say: t, opts: shuffle([optRo(t, true), ...pickOthers(bad, 3).map(x => optRo(x, false))]),
+    return { label:'Quelle heure est-il ?', main: `${h} h${m ? ' ' + String(m).padStart(2, '0') : ''}`, len: 6, full: `${h} h${m ? ' ' + String(m).padStart(2, '0') : ''} = ${ro(t)}`, say: t, opts: shuffle([optRo(t, true), ...pickOthers(bad, 3).map(x => optRo(x, false))]),
       rule: '« și » ajoute, « fără » (sans) enlève : « trei fără zece », trois heures moins dix. On dit « ora două » et « ora douăsprezece », au féminin.' };
   } }))
 ]);
@@ -259,7 +258,7 @@ const buildFaux = () => pickSkill('faux', RO_FAUX_AMIS.map(([id, w, sense, trap,
 const POLITE = [
   ['Tu rencontres ta belle-mère pour la première fois.', 'Ce mai faceți?', 'Ce mai faci?', 'On vouvoie les beaux-parents tant qu’ils ne proposent pas le tutoiement.'],
   ['Tu demandes son prénom à un enfant.', 'Cum te cheamă?', 'Cum vă cheamă?', 'On tutoie les enfants.'],
-  ['Un agent de police t’arrête, tu as besoin d’aide.', 'Mă puteți ajuta?', 'Mă poți ajuta?', 'Avec un inconnu ou un agent, toujours « dumneavoastră ».'],
+  ['Tu demandes de l’aide à un agent de police.', 'Mă puteți ajuta?', 'Mă poți ajuta?', 'Avec un inconnu ou un agent, toujours « dumneavoastră ».'],
   ['Tu paies au marché.', 'Cât costă, vă rog?', 'Cât costă, te rog?', '« vă rog » est poli, « te rog » est pour les proches.'],
   ['Tu parles à la personne que tu aimes.', 'Mi-e dor de tine.', 'Mi-e dor de dumneavoastră.', 'Dans le couple, bien sûr, on se tutoie.'],
   ['Tu arrives chez des amis, ils sont quatre.', 'Ce faceți?', 'Ce faci?', 'À plusieurs personnes, le verbe est au pluriel, même entre amis.'],
@@ -275,10 +274,11 @@ const buildPolite = () => pickSkill('vous', POLITE.map(([where, good, bad, why],
 
 /* expresii */
 const PHRASES = RO_PHRASES.flatMap(s => s.phrases.map(p => ({ id: p[0], ro: p[1], fr: p[2], who: p[3], reg: p[4], note: p[5], cle: s.cle })));
+const SAME_WISH = new Set(['RP-fetes-01', 'RP-fetes-06']); // amandoua se spun de Anul Nou
 function buildPhrases(cle){
   const pool = cle ? PHRASES.filter(p => p.cle === cle) : PHRASES;
   return pickSkill('phr', pool.map(p => ({ key: p.id, make: ()=>{
-    const others = pickOthers(PHRASES.filter(o => o.cle === p.cle && o.id !== p.id && o.fr !== p.fr), 2);
+    const others = pickOthers(PHRASES.filter(o => o.cle === p.cle && o.id !== p.id && o.fr !== p.fr && !(SAME_WISH.has(o.id) && SAME_WISH.has(p.id))), 2);
     return p.who === 'entends'
       ? { label:'On te dit', main: ro(p.ro), len: 60, say: p.ro, opts: shuffle([optFr(p.fr, true), ...others.map(o => optFr(o.fr, false))]), rule: esc(p.note) }
       : { label:'Tu veux dire', main: esc(p.fr), len: 60, say: p.ro, sayLate: true, opts: shuffle([optRo(p.ro, true), ...others.map(o => optRo(o.ro, false))]), rule: esc(p.note) };
@@ -337,7 +337,7 @@ function renderQuestion(){
   const cls = { m:'g-le', f:'g-la', n:'g-neu' }[q.cls] || '';
   card.innerHTML = `
     <div class="fisa"><div class="deco"></div>
-      <div class="tag-row"><span>${esc(q.label)}</span>${q.tries ? '<span class="retry-tag">encore une fois</span>' : ''}<span class="stamp" id="stamp" role="status"></span><button class="skip-btn" id="skipBtn">Je ne sais pas</button></div>
+      <div class="tag-row"><span>${esc(q.label)}</span>${q.tries ? '<span class="retry-tag">encore une fois</span>' : q.kind === 'mot' && !(wordStats[q.id] && wordStats[q.id].attempts) ? '<span class="retry-tag">nouveau mot</span>' : ''}<span class="stamp" id="stamp" role="status"></span><button class="skip-btn" id="skipBtn">Je ne sais pas</button></div>
       <div class="prompt-area"><div class="prompt-row"><div class="prompt-word${q.len > 16 ? ' long' : ''}" id="mainWord">${q.main}</div>
         ${q.say ? `<span class="opt-icons${q.listen || !q.full && !q.sayLate ? ' show' : ''}" id="mainSay">${sayBtn(q.say)}</span>` : ''}</div></div>
       <div class="rule" id="rule" aria-live="polite"></div>
@@ -362,7 +362,7 @@ function renderQuestion(){
     finishAnswer(q, ok);
   };
   btns.forEach((b, i)=>{
-    b.addEventListener('click', ()=> answer(i));
+    b.addEventListener('click', (e)=>{ if(e.detail > 1 && round.idx === 0) return; answer(i); }); // dublu clic pe butonul de pornire
     if(!q.three) b.addEventListener('keydown', (e)=>{ if(e.target === b && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); answer(i); } });
   });
   $('skipBtn').addEventListener('click', ()=> answer(-1));
@@ -391,7 +391,7 @@ function finishAnswer(q, ok){
   $('nextBtnBottom').classList.add('show');
   $('nextBtnBottom').focus({ preventScroll:true });
 }
-$('nextBtnBottom').addEventListener('click', ()=>{ if(!round.answered) return; round.idx++; round.idx < round.questions.length ? renderQuestion() : showEnd(); });
+$('nextBtnBottom').addEventListener('click', ()=>{ if(!round.answered) return; round.idx++; round.idx < round.questions.length ? renderQuestion() : showEnd(); $('card').focus({ preventScroll:true }); });
 const goodOf = (q) => q.opts.find(o => o.ok);
 function showEnd(){
   const r = round;
@@ -410,9 +410,9 @@ function showEnd(){
   $('nextBtnBottom').classList.remove('show');
   $('card').parentElement.scrollTop = 0;
   $('card').focus({ preventScroll:true });
-  $('againBtn').addEventListener('click', ()=> r.again());
+  $('againBtn').addEventListener('click', (e)=>{ if(e.detail < 2) r.again(); });
   $('homeBtn').addEventListener('click', closeExercise);
-  if(r.wrong.length) $('repeatBtn').addEventListener('click', ()=> startRound('repeat', r.wrong.map(q => ({ ...q, opts: q.three ? q.opts : shuffle(q.opts.slice()) })), r.again));
+  if(r.wrong.length) $('repeatBtn').addEventListener('click', (e)=> e.detail < 2 && startRound('repeat', r.wrong.map(q => ({ ...q, opts: q.three ? q.opts : shuffle(q.opts.slice()) })), r.again));
   if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{}); // progresul sa nu fie sters automat
 }
 function openExercise(start){
@@ -510,26 +510,33 @@ function drawScene(){
 
 /* ---------- cautare ---------- */
 function normalizeText(t){ return String(t).toLowerCase().replace(/[’ʼ`´]/g, "'").replace(/œ/g, 'oe').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim(); }
-const INDEX = WORDS.map(w=>{ const v = VERB_BY_INF[w.ro]; return { w, ro: [w.ro, w.ro.replace(/^a /, ''), w.def, ...w.pl.split(', '), ...(v ? [...v.pres, ...v.subj, v.pp] : [])].filter(Boolean).map(normalizeText), fr: normalizeText(w.fr) }; });
+// cum mai cauta un francez acelasi cuvant
+const ALIASES = { 'tată':'papa', 'mamă':'maman', bunic:'grands-parents papi papy', 'bunică':'grands-parents mamie', 'mașină':'auto', copil:'gosse', prieten:'copain', 'prietenă':'copine', bani:'sous', serviciu:'boulot', 'soț':'époux', scuze:'désolé', pa:'au revoir' };
+const INDEX_BY_ID = Object.fromEntries(WORDS.map(w=>{
+  const v = VERB_BY_INF[w.ro], fr = normalizeText(w.fr);
+  return [w.id, { ro: [w.ro, w.ro.replace(/^a (se )?/, ''), w.def, ...w.pl.split(', '), ...(v ? [...v.pres, ...v.subj, v.pp] : [])].filter(Boolean).map(normalizeText), fr, f: `${fr} ${normalizeText(ALIASES[w.ro] || '')}`.split(/[ ,;()']+/).filter(Boolean) }];
+}));
 const LISTS = { tous:'Tous', vus:'Déjà vus', erreurs:'Erreurs' };
 let list = 'tous', shown = 40;
 function findWords(q){
-  const n = normalizeText(q).replace(/^(le|la|les|un|une|des|o|je|tu|se) /, '').replace(/^[ljs]'/, '');
+  let n = normalizeText(q), was;
+  do { was = n; n = n.replace(/^(le|la|les|un|une|du|de|des|mon|ma|mes|ton|ta|tes|o|je|tu|se) /, '').replace(/^[ljsd]'/, ''); } while(n !== was);
   let found = searchIndex(n);
+  if(/[sx]$/.test(n) && n.length > 3) found = uniq(searchIndex(n.slice(0, -1)).filter(w => !found.length || searchRank(w, n.slice(0, -1)) < 2).concat(found)); // pluralul francez
   // forme care nu sunt in lista („casele”, „prietenului”): scurtam de la coada, cel mult 4 litere
   for(let cut = 1; !found.length && cut <= 4 && n.length - cut >= 3; cut++) found = searchIndex(n.slice(0, -cut));
   return found;
 }
+function searchRank(w, n){
+  const { ro, fr, f } = INDEX_BY_ID[w.id];
+  return ro.includes(n) || fr === n ? 0 : f.includes(n) ? 1 : ro.some(x => x.startsWith(n)) ? 2 : fr.startsWith(n) ? 3 : f.some(x => x.startsWith(n)) ? 4 : n.length > 4 && (ro.some(x => x.includes(n)) || fr.includes(n)) ? 5 : 9;
+}
 function searchIndex(n){
   if(!n) return [];
-  const rank = ({ ro, fr })=>{
-    const f = fr.split(/[ ,;()']+/);
-    return ro.includes(n) || fr === n ? 0 : f.includes(n) ? 1 : ro.some(x => x.startsWith(n)) ? 2 : fr.startsWith(n) ? 3 : f.some(x => x.startsWith(n)) ? 4 : ro.some(x => x.includes(n)) || fr.includes(n) ? 5 : 9;
-  };
-  return INDEX.map(x => [rank(x), x.w]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  return WORDS.map(w => [searchRank(w, n), w]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 }
 const wordRow = (w) => `<div class="ph"><div><b>${ro(w.ro)}</b><span>${esc(w.fr)}</span>${wordRule(w) ? `<small>${wordRule(w)}</small>` : ''}</div>${sayBtn(w.ro)}</div>`;
-const phraseRow = (p) => `<div class="ph"><div><span class="who">${p.who === 'dis' ? 'Tu dis' : 'Tu entends'}${p.reg ? ` · ${p.reg}` : ''}</span><b>${ro(p.ro)}</b><span>${esc(p.fr)}</span>${p.note ? `<small>${esc(p.note)}</small>` : ''}</div>${sayBtn(p.ro)}</div>`;
+const phraseRow = (p) => `<div class="ph"><div><span class="who">${p.who === 'dis' ? 'Tu dis' : 'Tu entends'}${p.reg ? ` · en ${p.reg}oyant` : ''}</span><b>${ro(p.ro)}</b><span>${esc(p.fr)}</span>${p.note ? `<small>${esc(p.note)}</small>` : ''}</div>${sayBtn(p.ro)}</div>`;
 function renderWords(){
   const q = $('search').value.trim(), n = normalizeText(q);
   $('lists').hidden = !!q;
@@ -537,6 +544,7 @@ function renderWords(){
   const words = q ? findWords(q) : list === 'tous' ? WORDS : list === 'erreurs' ? mistakeIds.map(id => WORD_BY_ID[id]).filter(Boolean) : WORDS.filter(w => wordStats[w.id] && wordStats[w.id].attempts);
   const phr = q && n.length > 1 ? PHRASES.filter(p => normalizeText(p.ro).includes(n) || normalizeText(p.fr).includes(n)).slice(0, 8) : [];
   $('resCount').textContent = `${words.length} ${plur(words.length, 'mot', 'mots')}${phr.length ? ` et ${phr.length} ${plur(phr.length, 'phrase', 'phrases')}` : ''}`;
+  if(q && !words.length && !phr.length) $('resCount').textContent = 'Aucun résultat. Essaie un seul mot, sans article.';
   $('results').innerHTML = words.slice(0, shown).map(wordRow).join('') + phr.map(phraseRow).join('');
   $('results').hidden = !words.length && !phr.length;
   $('moreBtn').hidden = words.length <= shown;
@@ -562,7 +570,7 @@ $('phraseGo').addEventListener('click', ()=>{ closeSheets(); openExercise(()=> s
 function renderProgress(){
   const known = (w) => { const s = wordStats[w.id]; return s && s.streak >= 3 && !s.mistakeFlag; }, seen = (w) => wordStats[w.id] && wordStats[w.id].attempts;
   const nk = WORDS.filter(known).length, ns = WORDS.filter(seen).length;
-  $('progressNums').innerHTML = [[streakNow(), plur(streakNow(), 'jour d’affilée', 'jours d’affilée')], [ns, plur(ns, 'mot vu', 'mots vus')], [nk, plur(nk, 'bien connu', 'bien connus')]].map(([n, t]) => `<div><b>${n}</b>${t}</div>`).join('');
+  $('progressNums').innerHTML = [[streakNow(), plur(streakNow(), 'jour d’affilée', 'jours d’affilée')], [ns, plur(ns, 'mot vu', 'mots vus')], [nk, plur(nk, 'mot bien connu', 'mots bien connus')]].map(([n, t]) => `<div><b>${n}</b>${t}</div>`).join('');
   const now = new Date(), days = Array.from({ length:7 }, (_, i)=>{ const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6 + i); return [['di','lu','ma','me','je','ve','sa'][d.getDay()], dayLog[localDateStr(d)] || 0]; });
   const top = Math.max(15, ...days.map(d => d[1]));
   $('weekChart').innerHTML = days.map(([n, v]) => `<div><span>${v || ''}</span><i style="height:${Math.max(2, Math.round(v / top * 84))}px"></i><span>${n}</span></div>`).join('');
@@ -613,7 +621,8 @@ $('practiceSheet').addEventListener('click', (e)=>{
 });
 
 /* ---------- reglaje ---------- */
-function voicesChanged(){ refreshRomanianVoices(); $('noVoiceHelp').hidden = !!availableRomanianVoices.length; $('testVoiceBtn').hidden = !availableRomanianVoices.length; }
+function voicesChanged(){ refreshRomanianVoices(); $('noVoiceHelp').hidden = !!availableRomanianVoices.length; $('testVoiceBtn').hidden = !availableRomanianVoices.length;
+  document.querySelector('[data-tr=oreille] small').textContent = availableRomanianVoices.length ? TRAINERS.oreille.sub : 'il faut une voix roumaine'; }
 $('voiceSelectRo').addEventListener('change', (e)=>{ selectedVoiceURIRo = e.target.value; saveVoicePrefRo(selectedVoiceURIRo); });
 $('testVoiceBtn').addEventListener('click', ()=> say('bună ziua'));
 function showSound(){ $('rate').value = speechRate; $('rateOut').textContent = speechRate.toFixed(1).replace('.', ',') + ' ×'; $('vol').value = ttsVolume; $('volOut').textContent = Math.round(ttsVolume * 100) + ' %'; }
@@ -638,9 +647,9 @@ $('backupFileInput').addEventListener('change', async (e)=>{
     if(!b || b._app !== 'La Boîte de Fiches' || !isPlainObject(b.data) || !BACKUP_KEYS.some(k => b.data[k] !== undefined)){ status.textContent = 'Ce fichier n’est pas une sauvegarde de La Boîte de Fiches.'; return; }
     if(Number(b._version) > 1){ status.textContent = 'Cette sauvegarde vient d’une version plus récente. Mets d’abord l’application à jour ici.'; return; }
     if(!confirm('Réunir cette sauvegarde avec les progrès de cet appareil ? Rien n’est effacé.')) return;
-    const empty = !Object.keys(wordStats).length && !lsGet('boitedefiches_wordStats');
+    const empty = emptyLanguages();
     const failed = combineBackup(b.data);
-    if(empty){ takeBackupSettings(b.data); try{ localStorage.setItem('boitedefiches_mode', 'ro'); }catch(err){} }
+    takeBackupSettings(b.data, empty);
     if(failed.length){ loadAll(); refreshHome(); status.textContent = `Importé en partie seulement. Non repris : ${failed.join(', ')}.`; return; }
     status.textContent = 'Progrès réunis. L’application se recharge…';
     setTimeout(()=> location.reload(), 900);

@@ -2982,10 +2982,10 @@ document.getElementById('backupFileInput').addEventListener('change', (e)=>{
       const confirmMsg = `Combini progresul cu backup-ul din ${parsed._exportedAt ? parsed._exportedAt.slice(0,10) : 'dată necunoscută'}? Progresul (cuvinte exersate, stelute, cuvinte proprii) se combină, nu se pierde nimic de pe acest dispozitiv. Setările (nivel selectat, voce) rămân cele de-aici.`;
       if(!confirm(confirmMsg)) return;
 
-      const wasEmpty = Object.keys(wordStats).length === 0; // telefon nou, fara progres
+      const empty = emptyLanguages();
       const failed = combineBackup(parsed.data);
       // preferintele se preiau doar pe un dispozitiv fara progres; altfel raman cele locale
-      if(wasEmpty) takeBackupSettings(parsed.data);
+      takeBackupSettings(parsed.data, empty);
       if(failed.length){
         await loadStats(); await loadMistakes(); await loadMyWords();
         status.textContent = `Backup importat doar parțial. Nu s-au putut prelua: ${failed.join(', ')}. Restul progresului e salvat.`;

@@ -91,6 +91,8 @@ Fișierele modificate se încarcă direct în acest repository (Add file → Upl
 - **Alegerea limbii** apare la prima deschidere și în Setări. Cine învață franceza nu vede nicio schimbare.
 - **Codul comun** a ieșit din `index.html` în `commun.js` și `style.css`.
 - **Fără AI** în partea română, deocamdată.
+- **Doi auditori** (folosire și tehnic): observațiile lor sunt reparate.
+- **Reparat și la franceză**: la stocare plină, backup-ul conține și ce nu s-a putut salva; Tab rămâne în panoul deschis; Enter ținut apăsat nu mai trece peste corectură; la import, setările unei limbi care are deja progres nu se mai schimbă.
 - **Neverificat de vorbitori nativi**: toate textele românești și franceze ale modulului. Sursele faptelor au fost văzute numai în extrase de căutare.
 - Ordinea și alegerea cuvintelor sunt făcute pentru familie, masă, drum și sănătate; lista de frecvență `ro_50k` (hermitdave/FrequencyWords, CC BY-SA 4.0) a servit numai la verificare.
 

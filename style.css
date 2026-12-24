@@ -220,6 +220,7 @@ input.btn-block, textarea.btn-block{ font-weight:400; display:block; }
 #hubFree{ display:grid; gap:10px; }
 
 #aiPrintArea{ display:none; }
+[data-theme="dark"] input[type="search"]{ color-scheme:dark; } /* crucea de stergere, altfel albastru inchis pe inchis */
 :focus-visible{ outline:3px solid var(--le); outline-offset:2px; }
 @supports (-webkit-touch-callout:none){ input, textarea, select{ font-size:max(16px, 1em) !important; } } /* iPhone mareste singur pagina la campurile sub 16px */
 @media (prefers-reduced-motion: reduce){ *, *::before, *::after{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; transition-delay:0s !important; } }

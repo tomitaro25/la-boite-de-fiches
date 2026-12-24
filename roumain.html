@@ -30,7 +30,8 @@
 <link rel="stylesheet" href="style.css">
 <style>
   .s-mid{ fill:#C96F55; } [data-theme="dark"] .s-mid{ fill:#2C2F5E; }
-  .art-row.three{ grid-template-columns:repeat(3,1fr); } .art-row.three .art-btn{ font-size:1.25rem; padding:8px 4px; } .art-btn.neu{ background:#1C5E63; }
+  .art-row.three{ grid-template-columns:repeat(auto-fit,minmax(min(100%,5.4rem),1fr)); } .fisa{ flex:0 0 auto; min-height:clamp(180px,44vh,380px); max-height:none; }
+  @media (max-width:359px){ .hero .home-head h1{ font-size:30px; } } .art-row.three .art-btn{ font-size:1.25rem; padding:8px 4px; } .art-btn.neu{ background:#1C5E63; }
   .fisa.g-neu > .deco{ background:#2F7F79; }
   .hero + .tab-in #firstPick .go{ margin-top:0; }
   .first-pick, #planBox:not([hidden]){ grid-template-columns:minmax(0,1fr); } .nums{ grid-template-columns:repeat(auto-fit,minmax(min(100%,6.4rem),1fr)); }
@@ -39,8 +40,8 @@
   .lang2 .row[aria-current]{ border:2px solid var(--ink); }
   .fact{ background:var(--paper-dark); border-radius:var(--r); padding:14px 16px; font-size:1rem; line-height:1.5; } .fact h2{ font:700 1.15rem/1.3 var(--font-display); margin:0 0 4px; } .fact p{ margin:0 0 6px; } .fact a{ color:inherit; font-size:0.9rem; display:inline-flex; align-items:center; min-height:44px; }
   .ph{ padding:12px 0; border-bottom:1px solid var(--line); display:flex; gap:10px; align-items:flex-start; } .ph:last-child{ border:0; } .ph > div{ flex:1; min-width:0; }
-  .ph b{ display:block; font:600 1.12rem/1.35 var(--font-display); } .ph span{ display:block; line-height:1.4; } .ph small{ display:block; color:var(--ink-soft); font-size:0.875rem; line-height:1.4; margin-top:3px; }
-  .ph .who{ color:var(--ink-soft); font-size:0.875rem; }
+  .ph > div > b{ display:block; font:600 1.12rem/1.35 var(--font-display); } .ph > div > span{ display:block; line-height:1.4; } .ph > div > small{ display:block; color:var(--ink-soft); font-size:0.875rem; line-height:1.4; margin-top:3px; }
+  .ph > div > .who{ color:var(--ink-soft); font-size:0.875rem; }
   button.chip.active{ background:var(--ink); }
 </style>
 </head>
@@ -81,7 +82,7 @@
     <div class="tab-in">
       <div class="first-pick" id="firstPick" hidden>
         <h2>J’apprends le roumain</h2>
-        <p>Les mots et les phrases pour la famille, la table et la route. Quelques minutes par jour suffisent.</p>
+        <p>Les mots et les phrases pour la famille, la table et la route. Tu ne connais pas encore les mots ? Devine : la bonne réponse s’affiche, et le mot revient.</p>
         <button class="go" id="firstGo">Commencer<small>tes premiers mots</small></button>
         <a class="row" href="index.html?mode=fr" lang="ro" style="text-decoration:none;"><span>Învăț franceza<small>Aplicația e în română</small></span><svg class="i"><use href="#i-next"/></svg></a>
       </div>
@@ -176,7 +177,7 @@
     <button class="icon-btn aa-open" aria-label="Taille du texte">Aa</button>
   </div>
   <div class="sheet-body-scroll">
-    <div class="sheet-section"><div class="sheet-label">Direction</div><div class="chip-row" id="dirChips"></div></div>
+    <div class="sheet-section"><div class="sheet-label">Sens de la traduction</div><div class="chip-row" id="dirChips"></div></div>
     <div class="sheet-section"><div class="sheet-label">Thèmes, un ou plusieurs</div><div class="chip-row" id="themeChips"></div></div>
     <div class="sheet-section"><div class="sheet-label">Nouveaux mots par jour</div><div class="chip-row" id="newChips"></div></div>
   </div>
@@ -207,7 +208,7 @@
         <label class="sheet-label" for="voiceSelectRo">Voix roumaine</label>
         <select id="voiceSelectRo" class="btn-block" style="width:100%; appearance:none;"><option value="">Recherche des voix…</option></select>
         <button class="btn-block" id="testVoiceBtn" style="margin-top:8px; width:100%;"><span>Écouter « <span lang="ro">bună ziua</span> »</span><svg class="i"><use href="#i-snd"/></svg></button>
-        <div class="upload-status" id="noVoiceHelp" hidden>Aucune voix roumaine sur cet appareil. Sur Android : Paramètres, puis « Synthèse vocale » (le nom varie selon le téléphone), et télécharge le roumain. Sur iPhone : Réglages, Accessibilité, Contenu énoncé, Voix. Ferme ensuite l’application et rouvre-la.</div>
+        <div class="upload-status" id="noVoiceHelp" hidden>Aucune voix roumaine sur cet appareil. L’exercice « Écouter » et les haut-parleurs en ont besoin. Sur Android : Paramètres, puis « Synthèse vocale » (le nom varie selon le téléphone), et télécharge le roumain. Sur iPhone : Réglages, Accessibilité, Contenu énoncé, Voix. Ferme ensuite l’application et rouvre-la.</div>
       </div>
       <div class="sheet-section">
         <label class="sheet-label" for="rate">Vitesse : <span id="rateOut"></span></label>
@@ -224,7 +225,7 @@
           <button class="btn-block" id="backupImportBtn"><span>Importer et réunir les progrès</span></button>
           <input type="file" id="backupFileInput" class="file-input" accept=".json">
         </div>
-        <div class="upload-status">Tes progrès restent sur cet appareil. Le fichier contient les deux langues, sans la clé Claude.</div>
+        <div class="upload-status">Tes progrès restent sur cet appareil. Le fichier contient tes progrès dans les deux langues, sans mot de passe ni clé d’accès.</div>
         <div class="upload-status" id="backupStatus" role="status"></div>
       </div>
     </details>
@@ -251,6 +252,7 @@
     prefix: 'boitedefiches_ro_',
     noRoVoice: 'Aucune voix roumaine sur cet appareil',
     netVoice: ' · en ligne',
+    pct: ' %',
     warnWrite: 'Tes progrès n’ont pas pu être enregistrés : la mémoire est pleine ou bloquée. Fais une sauvegarde maintenant.',
     warnRead: 'Une partie des données n’a pas pu être lue. L’original a été gardé à part ; si tu as une sauvegarde, importe-la depuis Réglages, Sauvegarde.'
   };

@@ -5,15 +5,19 @@ const CFG = Object.assign({
   prefix: 'boitedefiches_',
   noRoVoice: 'Nicio voce română găsită pe acest dispozitiv',
   netVoice: ' · rețea',
+  pct: '%',
   warnWrite: 'Progresul nu s-a putut salva: spațiul de stocare e plin sau blocat. Salvează un backup acum.',
   warnRead: 'O parte din datele salvate nu s-a putut citi. Originalul a fost păstrat separat; dacă ai un backup, importă-l din Setări → Backup și fișiere.'
 }, window.COMMUN);
 const K = (name) => CFG.prefix + name; // cheia de progres a paginii curente
 
 /* ---------- stocare ---------- */
+const unsaved = {}; // ce nu a incaput in stocare: backup-ul il ia de aici
 function writeStored(key, value){
-  try{ localStorage.setItem(key, JSON.stringify(value)); return true; }
+  const text = JSON.stringify(value);
+  try{ localStorage.setItem(key, text); delete unsaved[key]; return true; }
   catch(e){
+    unsaved[key] = text;
     showStorageWarning(CFG.warnWrite);
     return false;
   }
@@ -310,7 +314,7 @@ function mergeAiHistory(local, imported){
 }
 const mergeCustomList = (l, i)=> l && l.words.length ? l : i; // lista de pe dispozitiv ramane; altfel, cea din backup
 // setarile: se preiau doar pe un dispozitiv fara progres. Cheia API nu intra NICIODATA in backup.
-const BACKUP_SETTINGS_KEYS = ['prefs', 'voiceURI', 'voiceURIRo', 'theme', 'fontZoom', 'speechRate', 'ttsVolume', 'vpRole', 'mode', 'ro_prefs'].map(k => 'boitedefiches_' + k);
+const BACKUP_SETTINGS_KEYS = ['prefs', 'voiceURI', 'voiceURIRo', 'theme', 'fontZoom', 'speechRate', 'ttsVolume', 'vpRole', 'ro_prefs'].map(k => 'boitedefiches_' + k);
 // progresul: [validare, gol, combinare], pentru ambele limbi (ro_ = „J'apprends le roumain”)
 const BACKUP_PARTS = {
   boitedefiches_wordStats:     [cleanWordStats, {}, mergeWordStats],
@@ -332,6 +336,7 @@ function backupData(withHistory){
   const data = {};
   BACKUP_KEYS.concat(withHistory ? ['boitedefiches_aiHistory'] : []).forEach(key=>{
     try{ const raw = localStorage.getItem(key); if(raw !== null) data[key] = raw; }catch(e){}
+    if(unsaved[key] !== undefined) data[key] = unsaved[key];
   });
   return data;
 }
@@ -354,9 +359,16 @@ function combineBackup(data){
   });
   return failed;
 }
-function takeBackupSettings(data){
+// ce limbi nu au inca progres pe acest dispozitiv; se intreaba inainte de combineBackup()
+function emptyLanguages(){
+  const gol = (...names)=> names.every(n=>{ const t = lsGet('boitedefiches_' + n); return !t || t === '{}' || t === '[]'; });
+  return { fr: gol('wordStats', 'artStats', 'myWords'), ro: gol('ro_wordStats', 'ro_skills') };
+}
+// preferintele unei limbi se preiau doar daca limba nu are progres; cele comune, doar pe un dispozitiv gol
+function takeBackupSettings(data, empty){
   BACKUP_SETTINGS_KEYS.forEach(key=>{
-    if(typeof data[key] === 'string'){ try{ localStorage.setItem(key, data[key]); }catch(err){} }
+    const liber = key === 'boitedefiches_prefs' ? empty.fr : key === 'boitedefiches_ro_prefs' ? empty.ro : empty.fr && empty.ro;
+    if(liber && typeof data[key] === 'string'){ try{ localStorage.setItem(key, data[key]); }catch(err){} }
   });
 }
 
@@ -480,7 +492,7 @@ function loadZoom(){
 function applyZoom(){
   document.documentElement.style.fontSize = (16 * fontZoom) + 'px';
   try{ localStorage.setItem('boitedefiches_fontZoom', String(fontZoom)); }catch(e){}
-  document.querySelectorAll('.zoom-percent').forEach(el => el.textContent = Math.round(fontZoom * 100) + '%');
+  document.querySelectorAll('.zoom-percent').forEach(el => el.textContent = Math.round(fontZoom * 100) + CFG.pct);
   // titlul barei de sus ramane mereu vizibil: bara are acum marime fixa, nu mai creste cu zoom-ul
 }
 document.querySelectorAll('.zoom-in-btn').forEach(btn=>{
@@ -570,5 +582,30 @@ window.addEventListener('popstate', (e)=>{
   navCloseTop();
   navScheduleSync();
 });
+// Trecerea la cealalta limba inlocuieste pagina: Inapoi nu se mai intoarce la ea.
+document.addEventListener('click', (e)=>{
+  const a = e.target.closest('a[href^="index.html?mode="], a[href^="roumain.html"]');
+  if(!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault(); e.stopImmediatePropagation(); clearTimeout(navSyncTimer);
+  const go = ()=> location.replace(a.href);
+  if(!navPushed) return go();
+  navSkipPop = true; window.addEventListener('popstate', go, { once:true });
+  history.go(-navPushed); navPushed = 0;
+});
+window.addEventListener('pageshow', (e)=>{ // pagina readusa din memorie: limba tinuta minte e cea de pe ecran
+  if(e.persisted) try{ localStorage.setItem('boitedefiches_mode', CFG.prefix.endsWith('ro_') ? 'ro' : 'fr'); }catch(err){}
+});
 document.addEventListener('click', navScheduleSync);
+document.addEventListener('keydown', (e)=>{
+  // Enter tinut apasat nu trece peste corectura
+  if(e.repeat && e.key === 'Enter' && !/^(TEXTAREA|INPUT)$/.test(e.target.tagName)){ e.preventDefault(); e.stopPropagation(); return; }
+  // Tab ramane in panoul deschis
+  if(e.key !== 'Tab') return;
+  const s = [...document.querySelectorAll('.sheet.show')].pop();
+  if(!s) return;
+  const f = [...s.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex="0"]')].filter(x => !x.disabled && x.getClientRects().length);
+  if(!f.length) return;
+  const i = f.indexOf(document.activeElement);
+  if(e.shiftKey ? i <= 0 : i === -1 || i === f.length - 1){ e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+}, true);
 if(history.state && history.state.bfNav) history.replaceState(null, ''); // pagina reincarcata cu un panou deschis
