@@ -14,6 +14,7 @@ Două pagini, fără framework, fără build/bundler, fără dependențe npm la 
 - `commun.js` — stocare și validare, planul zilei (FSRS), serie, jurnal, backup pentru ambele limbi, vocea română, temă, mărimea textului, butonul Înapoi, service worker. Pagina poate defini înainte `COMMUN = {prefix, ...texte}`
 - `style.css` — stilul comun
 - `vocab-data.js` — `const VOCAB_DATA = [...]`, array de rânduri `[id, francez, română, articol('le'|'la'|''), nivel, categorie(nefolosit)]`
+- `phrases-data.js` — expresii pe situații pentru `index.html`
 - `manifest.json` — config PWA (nume, iconițe `any`+`maskable`, `display:standalone`)
 - `sw.js` — service worker: fiecare versiune își salvează propria copie completă (`boite-de-fiches-vNN`), care nu se mai schimbă; pagina și vocabularul rămân mereu din aceeași versiune. Șterge numai cache-urile cu prefixul propriu (pe domeniu stau și alte aplicații). La fiecare livrare se schimbă **împreună** `CACHE_NAME` (`sw.js`) și `APP_VERSION` (`index.html` și `roumain.js`); un test verifică
 - `lib/xlsx.full.min.js` — SheetJS 0.20.3 (copia npm `@e965/xlsx`), încărcat doar la importul Excel; SHA-256 `cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41`
@@ -33,7 +34,7 @@ Două pagini, fără framework, fără build/bundler, fără dependențe npm la 
 
 **Atenție**: aceste intrări NU au `.fr`/`.ro` — orice cod care iterează peste `activeWords()` (pool combinat) și presupune implicit forma unui cuvânt normal trebuie să excludă explicit `level==='ANTSYN'`/`'VERBS'`. Exact aici a fost bug-ul critic de la v24 (`classifyWord()` crăpa pe aceste intrări la calculul distractorilor) — vezi changelog.
 
-**`localStorage`** — toate cheile prefixate cu `boitedefiches_` (izolare între aplicațiile-soră, găzduite pe același domeniu GitHub Pages — `localStorage` e izolat per *domeniu*, nu per aplicație). Chei: progres — `numStats`, `artStats`, `wordStats`, `mistakeIds`, `streak`, `myWords`, `customList`; setări — `prefs`, `voiceURI`, `voiceURIRo`, `theme`, `fontZoom`, `speechRate`, `ttsVolume`, `vpRole`; AI — `claudeApiKey`, `aiHistory`; diverse — `days` (răspunsuri pe zile, pentru graficul de 7 zile; intră în backup), `installed`, `installBannerDismissed`, `installSnoozeUntil`, `engaged`, `lastBackupAt`, `backupReminderSnooze`. Datele care nu se pot citi se păstrează în `<cheie>_corupt`. Backup-ul conține progresul și setările, istoricul AI doar la cerere, cheia API niciodată.
+**`localStorage`** — toate cheile prefixate cu `boitedefiches_` (izolare între aplicațiile-soră, găzduite pe același domeniu GitHub Pages — `localStorage` e izolat per *domeniu*, nu per aplicație). Chei: progres — `phrStats`, `numStats`, `artStats`, `wordStats`, `mistakeIds`, `streak`, `myWords`, `customList`; setări — `prefs`, `voiceURI`, `voiceURIRo`, `theme`, `fontZoom`, `speechRate`, `ttsVolume`, `vpRole`; AI — `claudeApiKey`, `aiHistory`; diverse — `days` (răspunsuri pe zile, pentru graficul de 7 zile; intră în backup), `installed`, `installBannerDismissed`, `installSnoozeUntil`, `engaged`, `lastBackupAt`, `backupReminderSnooze`. Datele care nu se pot citi se păstrează în `<cheie>_corupt`. Backup-ul conține progresul și setările, istoricul AI doar la cerere, cheia API niciodată.
 
 **Două limbi** — `boitedefiches_mode` (`fr` implicit sau `ro`) ține minte alegerea; `index.html` trimite la `roumain.html` când e `ro`; `?mode=fr` și `?mode=ro` o schimbă. Progresul e separat: româna folosește `boitedefiches_ro_wordStats`, `_mistakeIds`, `_streak`, `_days`, `_skills` (exercițiile), `_prefs`. Comune: tema, mărimea textului, vocea, cheia AI. Backup-ul din oricare pagină conține și combină ambele limbi.
 
@@ -83,6 +84,12 @@ Fără server necesar — deschide `index.html` direct în browser (unele funcț
 Fișierele modificate se încarcă direct în acest repository (Add file → Upload files → Commit); GitHub Pages redeploy-ează automat în 1-2 minute. `CACHE_NAME` din `sw.js` se incrementează la fiecare livrare, ca service worker-ul să invalideze cache-ul vechi pe dispozitivele cu aplicația deja instalată.
 
 ## Changelog
+
+**v50** — expresii pe situații.
+- **„Expresii pe situații”** pe Azi: 156 de expresii în 13 situații (salut, când nu înțelegi, restaurant, cumpărături, drum, locuință, medic, telefon, muncă, școală, acte, urgențe, prieteni). Fiecare are „spui tu” sau „auzi”, tu / vous unde contează și o notă scurtă.
+- **Listă, căutare și exercițiu**, pe o situație (12) sau amestecat (15). La „spui tu” alegi franceza, la „auzi” alegi sensul.
+- **Date**: `phrases-data.js`. ID-urile (`PHR-sante-3`) nu se schimbă și nu se refolosesc; expresiile noi se adaugă la sfârșitul situației. Istoric separat, `boitedefiches_phrStats`, inclus în backup.
+- **Recitite de un al doilea recenzor (AI)**; corecturile sunt aplicate. **Neverificat de un vorbitor nativ**: `PHRASES_VERIFIED = false` ține nota la vedere.
 
 **v49** — numere, ore și prețuri.
 - **„Numere, ore și prețuri”** pe Azi: runde de 15, după auz și în scris. Miezul e 70–99; mai sunt sute, ore în vorbire (*huit heures moins le quart*), ore de tren, prețuri, ani, date și finaluri de numere de telefon (numai ultimele șase cifre, ca să nu se formeze numărul unui om real).

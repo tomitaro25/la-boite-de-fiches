@@ -325,6 +325,7 @@ const BACKUP_PARTS = {
   boitedefiches_days:          [cleanDayLog, {}, mergeDayLog],
   boitedefiches_artStats:      [cleanArtStats, {}, mergeArtStats],
   boitedefiches_numStats:      [cleanArtStats, {}, mergeArtStats],
+  boitedefiches_phrStats:      [cleanArtStats, {}, mergeArtStats],
   boitedefiches_aiHistory:     [cleanAiHistory, [], mergeAiHistory],
   boitedefiches_ro_wordStats:  [cleanWordStats, {}, mergeWordStats],
   boitedefiches_ro_mistakeIds: [cleanMistakeIds, [], mergeMistakeIds],
@@ -363,7 +364,7 @@ function combineBackup(data){
 // ce limbi nu au inca progres pe acest dispozitiv; se intreaba inainte de combineBackup()
 function emptyLanguages(){
   const gol = (...names)=> names.every(n=>{ const t = lsGet('boitedefiches_' + n); return !t || t === '{}' || t === '[]'; });
-  return { fr: gol('wordStats', 'artStats', 'numStats', 'myWords'), ro: gol('ro_wordStats', 'ro_skills') };
+  return { fr: gol('wordStats', 'artStats', 'numStats', 'phrStats', 'myWords'), ro: gol('ro_wordStats', 'ro_skills') };
 }
 // preferintele unei limbi se preiau doar daca limba nu are progres; cele comune, doar pe un dispozitiv gol
 function takeBackupSettings(data, empty){

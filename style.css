@@ -238,3 +238,9 @@ input.btn-block, textarea.btn-block{ font-weight:400; display:block; }
   #aiPrintArea h1{ font-size:1.3rem; margin-bottom:4px; } #aiPrintArea .print-date{ font-size:0.8rem; color:#666; margin-bottom:24px; }
   #aiPrintArea .print-label{ font-size:0.8rem; color:#666; margin:18px 0 6px; } #aiPrintArea .print-text{ font-size:1rem; line-height:1.7; white-space:pre-wrap; }
 }
+
+/* ---------- expresii (ambele pagini) ---------- */
+.ph{ padding:12px 0; border-bottom:1px solid var(--line); display:flex; gap:10px; align-items:flex-start; } .ph:last-child{ border:0; } .ph > div{ flex:1; min-width:0; }
+.ph > div > b{ display:block; font:600 1.12rem/1.35 var(--font-display); } .ph > div > span{ display:block; line-height:1.4; } .ph > div > small{ display:block; color:var(--ink-soft); font-size:0.875rem; line-height:1.4; margin-top:3px; }
+.ph > div > .who{ color:var(--ink-soft); font-size:0.875rem; }
+.phrase-list{ display:grid; gap:10px; margin-top:12px; grid-template-columns:minmax(0,1fr); } .phrase-list .panel{ margin:0; padding-top:2px; padding-bottom:2px; }
