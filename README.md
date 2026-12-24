@@ -6,12 +6,16 @@ PWA (Progressive Web App) de exersat vocabular francez-român, fără build step
 
 ## Arhitectură
 
-Un singur fișier `index.html` (~6.200 de rânduri) conține tot: markup, CSS inline (`<style>`), și JS inline (`<script>`) — fără framework, fără build/bundler, fără dependențe npm la runtime. Vocabularul stă separat, în `vocab-data.js`, încărcat ca script extern (cache offline mai curat, fișier mare care nu se schimbă des).
+Două pagini, fără framework, fără build/bundler, fără dependențe npm la runtime: `index.html` (românii învață franceza, interfață în română) și `roumain.html` (francofonii învață româna, interfață în franceză). Stilul și codul comun stau în `style.css` și `commun.js`; vocabularele, în fișiere separate.
 
-- `index.html` — aplicația completă
+- `index.html` — „Învăț franceza”: markup și JS inline
+- `roumain.html` + `roumain.js` — „J'apprends le roumain”
+- `roumain-data.js` — cuvinte, expresii, verbe, prieteni falși și fapte pentru `roumain.html`. ID-urile (`RO-0001`, `RP-table-01`, `RV-001`, `RF-001`) nu se schimbă și nu se refolosesc; cuvintele noi se adaugă la sfârșit
+- `commun.js` — stocare și validare, planul zilei (FSRS), serie, jurnal, backup pentru ambele limbi, vocea română, temă, mărimea textului, butonul Înapoi, service worker. Pagina poate defini înainte `COMMUN = {prefix, ...texte}`
+- `style.css` — stilul comun
 - `vocab-data.js` — `const VOCAB_DATA = [...]`, array de rânduri `[id, francez, română, articol('le'|'la'|''), nivel, categorie(nefolosit)]`
 - `manifest.json` — config PWA (nume, iconițe `any`+`maskable`, `display:standalone`)
-- `sw.js` — service worker: fiecare versiune își salvează propria copie completă (`boite-de-fiches-vNN`), care nu se mai schimbă; pagina și vocabularul rămân mereu din aceeași versiune. Șterge numai cache-urile cu prefixul propriu (pe domeniu stau și alte aplicații). La fiecare livrare se schimbă **împreună** `CACHE_NAME` (`sw.js`) și `APP_VERSION` (`index.html`); un test verifică
+- `sw.js` — service worker: fiecare versiune își salvează propria copie completă (`boite-de-fiches-vNN`), care nu se mai schimbă; pagina și vocabularul rămân mereu din aceeași versiune. Șterge numai cache-urile cu prefixul propriu (pe domeniu stau și alte aplicații). La fiecare livrare se schimbă **împreună** `CACHE_NAME` (`sw.js`) și `APP_VERSION` (`index.html` și `roumain.js`); un test verifică
 - `lib/xlsx.full.min.js` — SheetJS 0.20.3 (copia npm `@e965/xlsx`), încărcat doar la importul Excel; SHA-256 `cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41`
 - `fonts/` — Jost (titluri, cuvinte) și Figtree (text), variabile, latin + latin-ext, găzduite local
 - `teste/` — testele automate (`./teste/ruleaza.sh`)
@@ -30,6 +34,8 @@ Un singur fișier `index.html` (~6.200 de rânduri) conține tot: markup, CSS in
 **Atenție**: aceste intrări NU au `.fr`/`.ro` — orice cod care iterează peste `activeWords()` (pool combinat) și presupune implicit forma unui cuvânt normal trebuie să excludă explicit `level==='ANTSYN'`/`'VERBS'`. Exact aici a fost bug-ul critic de la v24 (`classifyWord()` crăpa pe aceste intrări la calculul distractorilor) — vezi changelog.
 
 **`localStorage`** — toate cheile prefixate cu `boitedefiches_` (izolare între aplicațiile-soră, găzduite pe același domeniu GitHub Pages — `localStorage` e izolat per *domeniu*, nu per aplicație). Chei: progres — `wordStats`, `mistakeIds`, `streak`, `myWords`, `customList`; setări — `prefs`, `voiceURI`, `voiceURIRo`, `theme`, `fontZoom`, `speechRate`, `ttsVolume`, `vpRole`; AI — `claudeApiKey`, `aiHistory`; diverse — `days` (răspunsuri pe zile, pentru graficul de 7 zile; intră în backup), `installed`, `installBannerDismissed`, `installSnoozeUntil`, `engaged`, `lastBackupAt`, `backupReminderSnooze`. Datele care nu se pot citi se păstrează în `<cheie>_corupt`. Backup-ul conține progresul și setările, istoricul AI doar la cerere, cheia API niciodată.
+
+**Două limbi** — `boitedefiches_mode` (`fr` implicit sau `ro`) ține minte alegerea; `index.html` trimite la `roumain.html` când e `ro`; `?mode=fr` și `?mode=ro` o schimbă. Progresul e separat: româna folosește `boitedefiches_ro_wordStats`, `_mistakeIds`, `_streak`, `_days`, `_skills` (exercițiile), `_prefs`. Comune: tema, mărimea textului, vocea, cheia AI. Backup-ul din oricare pagină conține și combină ambele limbi.
 
 ## Algoritmi cheie
 
@@ -77,6 +83,16 @@ Fără server necesar — deschide `index.html` direct în browser (unele funcț
 Fișierele modificate se încarcă direct în acest repository (Add file → Upload files → Commit); GitHub Pages redeploy-ează automat în 1-2 minute. `CACHE_NAME` din `sw.js` se incrementează la fiecare livrare, ca service worker-ul să invalideze cache-ul vechi pe dispozitivele cu aplicația deja instalată.
 
 ## Changelog
+
+**v47** — „J'apprends le roumain”, pentru partenerii francofoni ai românilor.
+- **Pagină nouă, în franceză**: planul zilei, 644 de cuvinte pe 12 teme, 155 de expresii pe 10 situații (cu „tu dis / tu entends” și tu / vous), căutare, progres, un fapt și un peisaj pe zi.
+- **Exerciții**: articolul la sfârșit, *un / o / două* (cele trei genuri), plural, verbe la prezent și cu *să*, numere, prețuri cu *de* și ore, citirea sunetelor, ascultare, prieteni falși, tu sau *dumneavoastră*. După răspuns apare regula, pe scurt.
+- **Vocea** e numai românească; dacă lipsește de pe telefon, aplicația spune cum se instalează.
+- **Alegerea limbii** apare la prima deschidere și în Setări. Cine învață franceza nu vede nicio schimbare.
+- **Codul comun** a ieșit din `index.html` în `commun.js` și `style.css`.
+- **Fără AI** în partea română, deocamdată.
+- **Neverificat de vorbitori nativi**: toate textele românești și franceze ale modulului. Sursele faptelor au fost văzute numai în extrase de căutare.
+- Ordinea și alegerea cuvintelor sunt făcute pentru familie, masă, drum și sănătate; lista de frecvență `ro_50k` (hermitdave/FrequencyWords, CC BY-SA 4.0) a servit numai la verificare.
 
 **v46** — antrenorul le/la.
 - **„le sau la”** pe Azi: substantivele din nivelurile alese, cu traducerea la vedere. După răspuns apar articolul în culoarea genului, sunetul și regula terminației, excepția sau mențiunea că terminația nu ajută.
