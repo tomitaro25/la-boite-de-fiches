@@ -2,7 +2,7 @@
 // frecventa din fr_50k.txt in interiorul fiecarui nivel (ID-urile reflecta
 // acum ordinea corecta de frecventa, esentiala pt sistemul de benzi/prioritati).
 // A1(521) A2(480) B1(765) B2(538) C1(338) C2(900) - dupa auditul din v42 (corecturi de articol, gen, traducere; vezi README)
-// Sursa: hermitdave/FrequencyWords fr_50k.txt (MIT), lematizat cu spaCy,
+// Sursa: hermitdave/FrequencyWords fr_50k.txt (continut CC BY-SA 4.0), lematizat cu spaCy,
 // verificat/corectat manual. Cuvinte foarte banale (numere, culori) mutate
 // manual la nivelul CEFR corect indiferent de frecventa bruta.
 // Format per intrare: [id, french, romana, articol('le'|'la'|''), nivel, categorie(neutilizat)]
