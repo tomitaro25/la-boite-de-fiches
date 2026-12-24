@@ -11,7 +11,7 @@ const {chromium}=require('playwright');const {execSync}=require('child_process')
  up=true;const urm='v'+(+V.slice(1)+1);for(const f of ['index.html','sw.js'])fs.writeFileSync(D+'/'+f,fs.readFileSync(D+'/'+f,'utf8').replaceAll(`'${V}'`,`'${urm}'`));fs.appendFileSync(D+'/vocab-data.js','\nwindow.VV=1;');
  await p.goto(U);await p.waitForTimeout(2500);const amestec=await p.evaluate(()=>[APP_VERSION,window.VV||0].join());check('inainte de Reincarca: versiunea veche intreaga',amestec===V+',0',amestec);check('banner versiune noua',await p.evaluate(()=>updateBanner.style.display)==='flex');await p.reload();await p.waitForTimeout(800);const r=(await p.evaluate(()=>[APP_VERSION,window.VV])).join();check('dupa Reincarca: totul nou',r===urm+',1',r);await c.close();
  // versiunile vechi instalate -> versiunea curenta; fiecare caz are serverul si folderul lui, cate 5 deodata
- const cazuri=[];for(const [ref,veche] of [['30cbb9b','v42'],['7fd5c34','v43'],['ec6f43d','v44'],['edbfec0','v45'],['28fd1f9','v46'],['e80e3f5','v47'],['602867c','v48'],['750b102','v49'],['9799e19','v50']]){
+ const cazuri=[];for(const [ref,veche] of [['30cbb9b','v42'],['7fd5c34','v43'],['ec6f43d','v44'],['edbfec0','v45'],['28fd1f9','v46'],['e80e3f5','v47'],['602867c','v48'],['750b102','v49'],['9799e19','v50'],['bf096eb','v51']]){
   try{execSync(`cd ${repo};git cat-file -e ${ref}`,{stdio:'ignore'})}catch(e){console.log('INFO fara commitul '+veche+': trecerea nu s-a testat');continue}
   for(const golit of [false,true])cazuri.push([ref,veche,golit,8160+cazuri.length])}
  const caz=async([ref,veche,golit,port])=>{const R2=R+'-'+port,D2=R2+'/la-boite-de-fiches',U2=`http://localhost:${port}/la-boite-de-fiches/`,s2=server(R2,port);

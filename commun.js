@@ -314,7 +314,7 @@ function mergeAiHistory(local, imported){
 }
 const mergeCustomList = (l, i)=> l && l.words.length ? l : i; // lista de pe dispozitiv ramane; altfel, cea din backup
 // setarile: se preiau doar pe un dispozitiv fara progres. Cheia API nu intra NICIODATA in backup.
-const BACKUP_SETTINGS_KEYS = ['prefs', 'voiceURI', 'voiceURIRo', 'theme', 'fontZoom', 'speechRate', 'ttsVolume', 'vpRole', 'scene', 'ro_prefs'].map(k => 'boitedefiches_' + k);
+const BACKUP_SETTINGS_KEYS = ['prefs', 'voiceURI', 'voiceURIRo', 'theme', 'fontZoom', 'speechRate', 'ttsVolume', 'vpRole', 'scene', 'vulgar', 'ro_prefs'].map(k => 'boitedefiches_' + k);
 // progresul: [validare, gol, combinare], pentru ambele limbi (ro_ = „J'apprends le roumain”)
 const BACKUP_PARTS = {
   boitedefiches_wordStats:     [cleanWordStats, {}, mergeWordStats],

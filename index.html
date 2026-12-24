@@ -316,6 +316,14 @@
       <span class="chip scene-chip" data-scene="0">Nu</span>
     </div>
   </div>
+  <div class="sheet-section">
+    <div class="sheet-label">Cuvinte vulgare în runde</div>
+    <div class="chip-row">
+      <span class="chip vulgar-chip active" data-vulgar="1">Da</span>
+      <span class="chip vulgar-chip" data-vulgar="0">Nu</span>
+    </div>
+    <div class="upload-status">Fac parte din limbă și le vei auzi. După răspuns sunt marcate „cuvânt vulgar”. Cu „Nu” dispar din exerciții, dar le găsești la căutare, iar progresul rămâne.</div>
+  </div>
   <details class="sheet-group">
     <summary>Voce</summary>
     <div class="sheet-section">
@@ -382,6 +390,8 @@
       <p><span class="stage-star gold">★</span> aurii: primele apariții ale cuvântului. <span class="stage-star green">★★★★</span> verzi: știut de cel puțin trei ori la rând, apare mai rar. <span class="stage-star wrong">★</span> roșie: greșit recent, apare mai des.</p>
       <h3>le și la</h3>
       <p><span class="art art-le">le</span> e masculin, <span class="art art-la">la</span> e feminin. La cuvintele cu <b>l’</b> culoarea articolului spune genul. Cercul de pe fișă ia aceeași culoare, abia după răspuns.</p>
+      <h3>Forme feminine și cuvinte vulgare</h3>
+      <p>Un adjectiv apare o singură dată, la masculin. După răspuns vezi la unele și femininul: <span lang="fr">joli</span>, <span lang="fr">jolie</span>. Cuvintele vulgare sunt marcate; le poți scoate din exerciții din Setări.</p>
       <h3>Numere, ore și prețuri</h3>
       <p>Asculți și alegi, sau alegi cum se spune numărul scris. Între 70 și 99 numerele se formează prin adunare: 75 e „60 + 15”, 92 e „4 × 20 + 12”. După răspuns vezi textul și regula. Dacă telefonul nu are o voce franceză, vezi numărul scris în litere. Folosim scrierea tradițională, <span lang="fr">soixante et onze</span>. În ortografia din 1990 toate părțile se leagă cu cratimă: <span lang="fr">soixante-et-onze</span>.</p>
       <h3>Expresii pe situații</h3>
@@ -822,7 +832,7 @@
 <script>
 
 /* Sursa completa e in vocab-data.js (VOCAB_DATA), incarcat separat pentru cache offline curat. */
-const APP_VERSION = 'v51'; // aceeasi versiune ca CACHE_NAME din sw.js
+const APP_VERSION = 'v52'; // aceeasi versiune ca CACHE_NAME din sw.js
 if(typeof VOCAB_DATA === 'undefined'){
   document.getElementById('home').hidden = true; document.getElementById('exScreen').hidden = false; document.body.classList.add('ended');
   document.getElementById('card').innerHTML = '<div class="warning">Vocabularul nu s-a putut încărca. Verifică internetul și reîncarcă pagina; progresul tău e în siguranță.<br><br><button class="restart-btn" id="reloadAppBtn">Reîncarcă</button></div>';
@@ -831,6 +841,14 @@ if(typeof VOCAB_DATA === 'undefined'){
 }
 document.getElementById('appVersionLabel').textContent = 'Versiunea ' + APP_VERSION;
 const BUILTIN = VOCAB_DATA.map(r => ({id:r[0], fr:r[1], ro:r[2], artikel:r[3], level:r[4], category:r[5]||''}));
+// semnele din vocabular: 'v' = vulgar, 'f:ID' = forma feminina a cuvantului ID. ID-ul si progresul raman; doar rundele le ocolesc
+let vulgarOn = true;
+const femBase = {}, femForm = {}; // jolie -> joli, joli -> jolie
+{ const byId = new Map(BUILTIN.map(w => [w.id, w]));
+  BUILTIN.forEach(w => { if(w.category.startsWith('f:')){ const m = byId.get(w.category.slice(2)); femBase[w.id] = m; if(!m.ro.startsWith('a ')) femForm[m.id] = w.fr; } }); }
+const isVulgar = w => w.category === 'v';
+const inRounds = w => !femBase[w.id] && (vulgarOn || !isVulgar(w));
+const wordNote = w => isVulgar(w) ? 'cuvânt vulgar' : femForm[w.id] ? `feminin: <b lang="fr">${escapeHtml(femForm[w.id])}</b>` : femBase[w.id] ? `${femBase[w.id].ro.startsWith('a ') ? 'participiu feminin' : 'feminin'}, vezi <b lang="fr">${escapeHtml(femBase[w.id].fr)}</b>` : '';
 
 let customWords = [];
 let selectedLevels = new Set(["A1"]);
@@ -1008,7 +1026,7 @@ function allWordsById(){
 
 /* ---------- active pool ---------- */
 function activeWords(){
-  let words = BUILTIN.concat(myWords).concat(ANTSYN_ENTRIES).concat(VERB_ENTRIES).filter(w => selectedLevels.has(w.level));
+  let words = BUILTIN.concat(myWords).concat(ANTSYN_ENTRIES).concat(VERB_ENTRIES).filter(w => selectedLevels.has(w.level) && inRounds(w));
   if(customActive) words = words.concat(customWords);
   return words;
 }
@@ -1625,7 +1643,7 @@ document.getElementById('aiVoicePartnerRoleInput').addEventListener('change', as
   await recreateVpSessionSilently();
 });
 
-/* ---------- benzi de frecventa (doar A1/A2/B1/B2, in ordinea REALA de frecventa) ---------- */
+/* ---------- benzi de frecventa (doar A1/A2/B1/B2, in ordinea frecventei; intai si cuvintele de baza FR-xxxx) ---------- */
 // scopul: cuvintele noi apar in ordinea frecventei (cele mai comune primele), nu complet aleator -
 // o banda de 200 cuvinte se "deblocheaza" complet abia dupa ce TOATE cuvintele din banda anterioara
 // au fost incercate macar o data.
@@ -1635,7 +1653,7 @@ let freqOrderedWords = [];
 let freqBandIndex = {}; // id cuvant -> index banda (0-based)
 function initFreqBands(){
   freqOrderedWords = BUILTIN
-    .filter(w => FREQ_LEVEL_ORDER.hasOwnProperty(w.level) && selectedLevels.has(w.level))
+    .filter(w => FREQ_LEVEL_ORDER.hasOwnProperty(w.level) && selectedLevels.has(w.level) && inRounds(w))
     .slice()
     .sort((a,b)=>{
       const la = FREQ_LEVEL_ORDER[a.level], lb = FREQ_LEVEL_ORDER[b.level];
@@ -1719,6 +1737,7 @@ function classifyWord(word){
   const fr = word.fr.trim();
   if(word.artikel) return 'noun';
   const lowerFull = fr.toLowerCase();
+  if(lowerFull === "s'il vous plaît") return 'phrase';
   if(/^(se |s')/.test(lowerFull)) return 'verb';   // verbe reflexive: se souvenir, s'évader
   if(/^les /.test(lowerFull)) return 'noun';        // substantive doar la plural: les gens, les vacances
   if(fr.includes(' ')) return 'phrase'; // expresii/verbe cu particula, locutiuni
@@ -1821,7 +1840,7 @@ function buildAntSynQuestion(entry){
   const alsoCorrect = new Set(ANTSYN_ENTRIES.filter(e => e.qtype === entry.qtype && e.word === entry.word).map(e => e.answer));
   ANTSYN_ENTRIES.forEach(e => { if(e.qtype === 'syn' && e.word !== entry.word && [...alsoCorrect].includes(e.word)) alsoSynonyms.push(e.answer); });
   alsoSynonyms.forEach(x => alsoCorrect.add(x));
-  const basePool = BUILTIN.filter(w => ['A1','A2','B1','B2'].includes(w.level));
+  const basePool = BUILTIN.filter(w => ['A1','A2','B1','B2'].includes(w.level) && inRounds(w));
   const sameCategoryWords = basePool.filter(w => classifyWord(w) === category && w.fr !== entry.answer && w.fr !== entry.word).map(w=>w.fr);
   const antsynAlternates = ANTSYN_ENTRIES.filter(e => e.id !== entry.id && e.answer !== entry.answer && e.answer !== entry.word
       && classifyWord({fr:e.answer, artikel:''}) === category).map(e=>e.answer);
@@ -2088,10 +2107,12 @@ let round = null;
 let normalRound = null; // runda din „Ce exersezi”, inchisa la mijloc: se continua de unde a ramas
 const MAX_RETRIES = 2;
 const ROUND_LEVELS = { verbe: 'VERBS', antsin: 'ANTSYN' };
+// formele feminine gresite inainte de v52 raman la reluat, pana le raspunzi corect
+const isMistakeShown = w => w && (vulgarOn || !isVulgar(w));
 function wordsFor(kind){
   if(kind === 'mistakes'){
     const map = allWordsById();
-    return mistakeIds.map(id => map[id]).filter(Boolean);
+    return mistakeIds.map(id => map[id]).filter(isMistakeShown);
   }
   if(kind === 'mywords') return myWords;
   if(ROUND_LEVELS[kind]) return (kind === 'verbe' ? VERB_ENTRIES : ANTSYN_ENTRIES);
@@ -2118,7 +2139,7 @@ function makeQuestion(word, words, distractorWords){
   const wordCategory = classifyWord(word);
   const sameCategory = others.filter(o => classifyWord(o) === wordCategory);
   // BUILTIN la final: o lista proprie mica nu are mereu 3 traduceri gresite diferite
-  const candidatePools = [sameCategory, others, distractorWords === words && others.length < 12 ? shuffle(BUILTIN.filter(wrongEnough)) : []]; // incercam mai intai aceeasi categorie, apoi relaxam
+  const candidatePools = [sameCategory, others, distractorWords === words && others.length < 12 ? shuffle(BUILTIN.filter(w => inRounds(w) && wrongEnough(w))) : []]; // incercam mai intai aceeasi categorie, apoi relaxam
   const distractors = [];
   for(const pool2 of candidatePools){
     for(const o of pool2){
@@ -2172,7 +2193,7 @@ function reversoUrl(text){
 }
 // la greseli pot ramane 1-3 cuvinte: variantele gresite se iau din tot vocabularul
 function questionsFor(list, words, small){
-  const distractorWords = small ? words.concat(BUILTIN) : words;
+  const distractorWords = small ? words.concat(BUILTIN.filter(inRounds)) : words;
   return list.map(w => { const q = makeQuestion(w, words, distractorWords); q.word = w; return q; });
 }
 function setRoundProgress(share, text){
@@ -2282,6 +2303,8 @@ function handleAnswer(btn, q){
   document.querySelectorAll('.opt-icons').forEach(b => b.classList.add('show'));
   const artikel = q.word && q.word.artikel;
   if(['le','la'].includes(artikel)) document.querySelector('.fisa').classList.add('g-' + artikel);
+  const note = q.word && !DIRECTION_AGNOSTIC_LEVELS.has(q.word.level) && wordNote(q.word);
+  if(note) document.querySelector('.prompt-area').insertAdjacentHTML('beforeend', `<div class="word-note">${note}</div>`);
   finishAnswer(q, isCorrect, ()=> recordAnswer(q.id, isCorrect));
 }
 // comun tuturor exercitiilor: scorul primei incercari, reluarea greselii, bara si butonul
@@ -2379,7 +2402,7 @@ const ART_RULES = [ // [terminatie, articol, aproape mereu?]
   ['age','le'],['euil','le'],['eil','le'],['ail','le'],['ard','le'],['ier','le'],['al','le'],['et','le'],['in','le']];
 let artNouns = null;
 function getArtNouns(){
-  return artNouns || (artNouns = BUILTIN.filter(w => ['le','la'].includes(w.artikel) && !/^[A-ZÀ-Ý]/.test(w.fr) && !ART_SKIP.has(w.fr)));
+  return (artNouns || (artNouns = BUILTIN.filter(w => ['le','la'].includes(w.artikel) && !/^[A-ZÀ-Ý]/.test(w.fr) && !ART_SKIP.has(w.fr) && !femBase[w.id]))).filter(inRounds);
 }
 const artWord = (w)=> needsElision(w.fr) ? (w.artikel === 'le' ? 'un' : 'une') : w.artikel;
 const artLabel = (w)=> `<span class="art art-${w.artikel}">${artWord(w)}</span> `;
@@ -2681,6 +2704,15 @@ function onFactClick(e){
     document.getElementById('factScroll').scrollTop = 0; factSheet.classList.add('show'); sheetOverlay.classList.add('show');
   }
 }
+vulgarOn = lsGet('boitedefiches_vulgar') !== '0';
+document.querySelectorAll('.vulgar-chip').forEach((c, i, all) =>{
+  c.classList.toggle('active', (c.dataset.vulgar === '1') === vulgarOn);
+  c.addEventListener('click', ()=>{
+    vulgarOn = c.dataset.vulgar === '1'; lsSet('boitedefiches_vulgar', c.dataset.vulgar);
+    all.forEach(x => x.classList.toggle('active', x === c));
+    normalRound = null; refreshHome(); // runda inchisa la mijloc putea contine un astfel de cuvant
+  });
+});
 ['factCard', 'factList'].forEach(id => document.getElementById(id).addEventListener('click', onFactClick));
 document.getElementById('factBackBtn').addEventListener('click', closeFactSheet);
 document.querySelectorAll('.scene-chip').forEach(c =>{
@@ -2738,7 +2770,7 @@ function setLevels(levels){
 function refreshHome(){
   renderFrance();
   updateSummaryLine();
-  const map = allWordsById(), wrong = mistakeIds.filter(id => map[id]).length;
+  const map = allWordsById(), wrong = mistakeIds.filter(id => isMistakeShown(map[id])).length;
   const isNew = !Object.keys(wordStats).length && lsGet('boitedefiches_prefs') === null;
   document.getElementById('firstPick').hidden = !isNew;
   document.getElementById('tab-azi').classList.toggle('is-new', isNew);
@@ -3360,7 +3392,7 @@ function renderSearchResults(matches){
   }
   resultsEl.innerHTML = matches.map(w=>{
     const artikelTxt = w.artikel ? `<span class="art art-${escapeHtml(w.artikel)}">${needsElision(w.fr) ? "l'" : escapeHtml(w.artikel) + ' '}</span>` : '';
-    return `<div class="search-result-row" role="button" tabindex="0" data-fr="${encodeURIComponent(w.fr)}"><span>${artikelTxt}<b>${escapeHtml(w.fr)}</b><small>${escapeHtml(w.ro)} · ${escapeHtml(LEVEL_LABELS[w.level]||w.level)}</small></span>${icon('snd')}</div>`;
+    return `<div class="search-result-row" role="button" tabindex="0" data-fr="${encodeURIComponent(w.fr)}"><span>${artikelTxt}<b>${escapeHtml(w.fr)}</b><small>${escapeHtml(w.ro)} · ${escapeHtml(LEVEL_LABELS[w.level]||w.level)}${wordNote(w) ? ' · ' + wordNote(w) : ''}</small></span>${icon('snd')}</div>`;
   }).join('');
   resultsEl.querySelectorAll('.search-result-row').forEach(row=>{
     row.addEventListener('click', ()=> speakFrench(decodeURIComponent(row.dataset.fr)));
@@ -3989,8 +4021,8 @@ function pmPickUnambiguous(ordered){
 }
 function buildPairMatchRound(){
   const eligible = (pmSource === 'learned'
-    ? getPracticedWords().filter(w => selectedLevels.has(w.level))
-    : BUILTIN.concat(myWords).filter(w => selectedLevels.has(w.level)));
+    ? getPracticedWords().filter(w => selectedLevels.has(w.level) && inRounds(w))
+    : BUILTIN.concat(myWords).filter(w => selectedLevels.has(w.level) && inRounds(w)));
   document.getElementById('pairMatchCompleteNotice').style.display = 'none';
   // cuvintele ratate anterior (in aceasta sesiune) au prioritate; restul, dupa sursa aleasa:
   // "Învățate" favorizeaza cuvintele mai putin consolidate, "Aleator" e pur aleator
@@ -4315,6 +4347,7 @@ function renderLevelProgress(){
   if(!el) return;
   const byLevel = {};
   BUILTIN.concat(myWords).concat(ANTSYN_ENTRIES).concat(VERB_ENTRIES).forEach(w=>{
+    if(!inRounds(w) && !(wordStats[w.id] && wordStats[w.id].attempts)) return; // ce ai exersat ramane numarat
     if(!byLevel[w.level]) byLevel[w.level] = {total:0, attempted:0, correctSum:0, attemptSum:0};
     byLevel[w.level].total++;
     const s = wordStats[w.id];
@@ -4850,8 +4883,8 @@ function getKnownWordsForLevelGroup(levelGroup){
   // cuvinte "cunoscute" = raspuns corect macar de 2 ori, cumulat (nu neaparat consecutiv - o greseala
   // ocazionala intre ele nu-l scoate din pool, ramanem permisivi)
   const isKnown = w => { const s = wordStats[w.id]; return s && s.correct >= 2; };
-  const core = BUILTIN.filter(w => coreLevels.includes(w.level) && isKnown(w)).map(w=>w.fr);
-  const helpers = BUILTIN.filter(w => helperLevels.includes(w.level) && isKnown(w)).map(w=>w.fr);
+  const core = BUILTIN.filter(w => coreLevels.includes(w.level) && inRounds(w) && isKnown(w)).map(w=>w.fr);
+  const helpers = BUILTIN.filter(w => helperLevels.includes(w.level) && inRounds(w) && isKnown(w)).map(w=>w.fr);
   return { core: [...new Set(core)], helpers: [...new Set(helpers)] };
 }
 
@@ -4904,7 +4937,7 @@ function extractCoreWord(frField){
 function pickFreshWords(){
   const eligible = BUILTIN.concat(myWords).filter(w=>{
     const s = wordStats[w.id];
-    return s && (s.attempts === 1 || s.attempts === 2);
+    return s && inRounds(w) && (s.attempts === 1 || s.attempts === 2);
   });
   return shuffle(eligible).slice(0, 5);
 }
@@ -5932,7 +5965,7 @@ document.addEventListener('keydown', (e)=>{
   if(chip && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); chip.click(); }
 });
 // filtrele sunt <span>: le facem butoane reale pentru tastatura si cititorul de ecran
-const CHIP_SELECTOR = '.level-chip, .preset-chip, .direction-chip, .mode-chip, .new-chip, .theme-chip, .scene-chip, .voice-lang-chip, .word-list-sort, .word-list-level, .pm-hidden-lang, .pm-source, .ai-hist-sort, .ai-mode-chip, .ai-simplify-level, .ai-voice-lang-chip, .ai-ex-level, .ai-ex-lang, .ai-desc-level, #customChip';
+const CHIP_SELECTOR = '.level-chip, .preset-chip, .direction-chip, .mode-chip, .new-chip, .theme-chip, .scene-chip, .vulgar-chip, .voice-lang-chip, .word-list-sort, .word-list-level, .pm-hidden-lang, .pm-source, .ai-hist-sort, .ai-mode-chip, .ai-simplify-level, .ai-voice-lang-chip, .ai-ex-level, .ai-ex-lang, .ai-desc-level, #customChip';
 const syncChip = c => { if(!c.classList.contains('preset-chip')) c.setAttribute('aria-pressed', c.classList.contains('active')); };
 document.querySelectorAll(CHIP_SELECTOR).forEach(c => { c.setAttribute('role', 'button'); c.tabIndex = 0; syncChip(c); });
 NAV_SHEETS.forEach(el => { el.inert = !el.classList.contains('show'); });

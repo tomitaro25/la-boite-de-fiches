@@ -86,6 +86,13 @@ Fișierele modificate se încarcă direct în acest repository (Add file → Upl
 
 ## Changelog
 
+**v52** — vocabularul: 3.677 de intrări (3.542 vechi + 135 noi).
+- **135 de cuvinte de bază** care lipseau (*dire, écouter, passer, été, jupe, métro, quelqu'un…*), cu ID-uri noi `FR-xxxx`. Neverificate încă de un vorbitor nativ.
+- **131 de cuvinte mutate de nivel**: 117 de bază coborâte, aproape toate la A1 sau A2 (zilele, lunile, *fourchette, janvier*), 14 urcate la B1 (*capitaine, meurtre*). ID-ul nu se schimbă, deci nici progresul.
+- **27 de forme feminine** (*jolie, haute*) nu mai intră în runde. Rămân la căutare și în progres, iar femininul apare pe fișa masculinului, după răspuns.
+- **Cuvintele vulgare** sunt marcate după răspuns și la căutare. Din Setări alegi dacă apar în exerciții (`boitedefiches_vulgar`, inclus în backup; implicit, da).
+- Nicio traducere veche nu s-a schimbat; cele care par greșite așteaptă un vorbitor nativ.
+
 **v51** — peisajul zilei și „Știai că…”.
 - **Opt peisaje** pe Azi, câte unul pe zi: Mont-Saint-Michel, Paris, Provence, Pont du Gard, Chambord, Alpii, un far în Bretania, un orășel. Desenate ca SVG în `france-data.js`, cu variantă de noapte, fără fișiere sau drepturi externe.
 - **„Știai că…”**: 36 de fapte despre Franța și despre cuvinte franceze, fiecare cu link la sursă și un cuvânt de ascultat. „Alt fapt” și „Toate” le arată pe celelalte.
@@ -351,7 +358,7 @@ Toate testate programatic (16 verificări suplimentare) și verificate cu regres
 
 - **Selecția și nivelizarea cuvintelor** sunt construite **integral și independent** din rangul de frecvență reală de utilizare a limbii franceze, pe baza listei [hermitdave/FrequencyWords](https://github.com/hermitdave/FrequencyWords) (`content/2018/fr/fr_50k.txt`, derivată din corpus OpenSubtitles); conținutul listei e sub **CC BY-SA 4.0** (codul acelui proiect e MIT). Cuvintele sunt lematizate (formă de bază + tip gramatical) cu spaCy (`fr_core_news_sm`), verificate manual pentru a elimina nume proprii, forme flexionate duplicate și zgomot din subtitrări, apoi împărțite pe niveluri A1–C2 după poziția lor în clasamentul de frecvență. Nicio parte din selecție nu depinde de curriculumul vreunei instituții de examinare.
 - Etichetele CEFR (A1, A2, B1, B2, C1, C2) sunt un standard public, deschis, al Consiliului Europei — nu proprietatea vreunei organizații.
-- Toate cele 6 niveluri sunt complete: A1 (521), A2 (480), B1 (765), B2 (538), C1 (338), C2 (900) — **3.542 de cuvinte în total**. La rang mare (C1/C2), frecvența e un indiciu mai slab pentru dificultate reală, iar corpusul conține un procent mult mai mare de nume proprii/personaje din subtitrări (sute excluse manual) și cuvinte vulgare. Ordinea din interiorul fiecărui nivel reflectă rangul real de frecvență (esențial pentru sistemul de benzi/priorități) — verificată și resortată integral.
+- Toate cele 6 niveluri sunt complete: A1 (652), A2 (580), B1 (718), B2 (511), C1 (328), C2 (888) — **3.677 de intrări în total**, dintre care 27 de forme feminine nu intră în runde. La rang mare (C1/C2), frecvența e un indiciu mai slab pentru dificultate reală, iar corpusul conține un procent mult mai mare de nume proprii/personaje din subtitrări (sute excluse manual) și cuvinte vulgare. Ordinea din interiorul fiecărui nivel reflectă rangul real de frecvență (esențial pentru sistemul de benzi/priorități) — verificată și resortată integral.
 - **Corecție manuală suplimentară de nivel**: cuvinte foarte banale (numerele de bază 1-90, culori de bază, animale/mâncare/corp comune) au fost mutate la nivelul CEFR corespunzător chiar și acolo unde frecvența lor brută în corpus le-ar fi plasat mai sus — subtitrările nu numără sau colorează la fel de des cum vorbesc despre alte teme. Exemplu concret: numerele de bază (`un`, `deux`, `trois`...) lipseau aproape complet din selecția inițială, pentru că extragerea automată exclude categoria gramaticală „numeral" alături de cifre/simboluri — corectat manual.
 - Traducerile în limba română sunt muncă originală.
 - Acest proiect e o resursă personală de studiu, nu revendică nicio afiliere cu hermitdave, Reverso, Anthropic sau alte instituții/persoane menționate.
