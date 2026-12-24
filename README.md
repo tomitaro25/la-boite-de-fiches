@@ -78,6 +78,15 @@ Fișierele modificate se încarcă direct în acest repository (Add file → Upl
 
 ## Changelog
 
+**v46** — antrenorul le/la.
+- **„le sau la”** pe Azi: substantivele din nivelurile alese, cu traducerea la vedere. După răspuns apar articolul în culoarea genului, sunetul și regula terminației, excepția sau mențiunea că terminația nu ajută.
+- **În fața vocalei** articolul e *l'* și ascunde genul, deci alegi între *un* și *une*. La cuvintele cu h aspirat rămân *le* și *la*.
+- **Scoase din antrenor** (`ART_SKIP`): persoanele care pot avea ambele genuri (*élève*, *journaliste*), cuvintele cu două genuri (*livre*, *tour*, *après-midi*), lunile, țările și câteva cuvinte folosite fără articol.
+- **Regulile** sunt verificate pe vocabularul aplicației: „aproape mereu” = cel puțin 90% din cuvinte, „de obicei” = cel puțin 75% (testul `25-lela.js`).
+- **Reparat**: la text mărit, fișa nu mai taie și nu mai suprapune rândurile lungi.
+- **Istoric separat**: cheia nouă `boitedefiches_artStats` (`{a, c, s, t}` = încercări, corecte, la rând, ultima dată) intră în backup. Greșelile de gen nu schimbă planul zilei și nici lista de greșeli.
+- **Neverificat de un vorbitor nativ**: regulile, lista cuvintelor scoase și textele noi.
+
 **v45** — planul zilei.
 - **Pe Azi**: câte cuvinte sunt de repetat, câte noi și câte ai exersat azi. Când planul e gata, aplicația o spune și arată ce urmează mâine; se pot face oricâte runde în plus.
 - **Când revine un cuvânt**: algoritmul FSRS-6, cu parametrii impliciți și ținta de reținere 90%, același ca în Karteikarten. Cel mult 60 de repetări pe zi, ca o pauză lungă să nu lase un munte de restanțe.

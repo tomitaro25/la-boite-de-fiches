@@ -163,7 +163,7 @@
   .progress-fill{ height:100%; background:var(--gold); border-radius:9px; width:0%; transition:width 0.18s ease; }
   .main{ flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; }
   .play{ min-height:100%; width:100%; max-width:640px; margin:0 auto; padding:8px 16px 12px; display:flex; flex-direction:column; gap:12px; outline:none; }
-  .fisa{ position:relative; overflow:hidden; flex:1 0 auto; min-height:180px; max-height:380px; display:flex; flex-direction:column; background:var(--paper-dark); border-radius:22px; padding:12px 20px 20px; }
+  .fisa{ position:relative; overflow:hidden; flex:1 0 auto; min-height:180px; max-height:max(380px, 24rem); display:flex; flex-direction:column; background:var(--paper-dark); border-radius:22px; padding:12px 20px 20px; }
   .fisa > *{ position:relative; }
   /* cercul afisului; dupa raspuns ia culoarea genului (si la cuvintele cu l', unde articolul nu il arata) */
   .fisa > .deco{ position:absolute; right:-50px; top:-60px; width:190px; height:190px; border-radius:50%; background:var(--gold); opacity:.3; transition:background .18s ease; }
@@ -187,6 +187,11 @@
   .opt, .pm-left-box, .pm-right-box{ text-align:left; font:500 1.2rem/1.3 var(--font-display); background:var(--card-bg); color:var(--ink); border:1px solid var(--line);
     border-radius:var(--r); padding:8px 16px; min-height:56px; width:100%; display:flex; gap:10px; align-items:center; box-shadow:var(--shadow-s); overflow-wrap:break-word; }
   .opt > span:first-child{ min-width:0; flex:1; hyphens:auto; hyphenate-limit-chars:10 4 4; }
+  .art-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .art-btn{ border:0; border-radius:var(--r); min-height:92px; padding:10px; color:#fff; font:700 1.9rem/1.15 var(--font-text); background:#1D66B0; } .art-btn.la{ background:#B4246B; }
+  .art-btn small{ display:block; font:500 0.94rem/1.35 var(--font-ui); }
+  .art-btn[aria-disabled]{ cursor:default; } .art-btn.off{ opacity:.3; } .art-btn.picked{ opacity:.65; outline:3px solid var(--red); outline-offset:3px; }
+  .rule{ position:relative; min-height:3em; font-size:1rem; line-height:1.5; }
   .opt.has-icons{ padding-right:4px; }
   /* locul iconitelor e rezervat de la inceput, ca variantele sa nu sara dupa raspuns */
   .opt-icons{ display:flex; flex-shrink:0; visibility:hidden; } .opt-icons.show{ visibility:visible; }
@@ -330,6 +335,7 @@
     </div>
     <div class="lab">Exersează altceva</div>
     <div class="grid2">
+      <button class="row" id="artBtn"><span><b><span class="art art-le">le</span> sau <span class="art art-la">la</span></b><small>ghicești genul</small></span></button>
       <button class="row" id="verbBtn"><span>Verbe<small>conjugare</small></span></button>
       <button class="row" id="antsynBtn"><span>Antonime<small>și sinonime</small></span></button>
       <button class="row" id="openPairMatchBtn"><span>Perechi<small>asculți și potrivești</small></span></button>
@@ -986,7 +992,7 @@
 <script>
 
 /* Sursa completa e in vocab-data.js (VOCAB_DATA), incarcat separat pentru cache offline curat. */
-const APP_VERSION = 'v45'; // aceeasi versiune ca CACHE_NAME din sw.js
+const APP_VERSION = 'v46'; // aceeasi versiune ca CACHE_NAME din sw.js
 if(typeof VOCAB_DATA === 'undefined'){
   document.getElementById('home').hidden = true; document.getElementById('exScreen').hidden = false; document.body.classList.add('ended');
   document.getElementById('card').innerHTML = '<div class="warning">Vocabularul nu s-a putut încărca. Verifică internetul și reîncarcă pagina; progresul tău e în siguranță.<br><br><button class="restart-btn" id="reloadAppBtn">Reîncarcă</button></div>';
@@ -1073,7 +1079,7 @@ function cleanAiHistory(arr){
   return arr.filter(e => isPlainObject(e) && Number.isFinite(e.id) && typeof e.originalText === 'string' && typeof e.translatedText === 'string')
     .map(e => ({ ...e, exersare: typeof e.exersare === 'string' ? e.exersare : undefined }));
 }
-function loadTrainerData(){ dayLog = readStored('boitedefiches_days', cleanDayLog, {}); }
+function loadTrainerData(){ artStats = readStored('boitedefiches_artStats', cleanArtStats, {}); dayLog = readStored('boitedefiches_days', cleanDayLog, {}); }
 async function loadStats(){ wordStats = readStored('boitedefiches_wordStats', cleanWordStats, {}); }
 async function saveStats(){ writeStored('boitedefiches_wordStats', wordStats); }
 // aplicatia deschisa in doua ferestre: preluam ce a salvat cealalta, ca ultima sa nu o suprascrie
@@ -1081,7 +1087,7 @@ window.addEventListener('storage', (e)=>{
   if(e.key === 'boitedefiches_wordStats'){ loadStats(); refreshHome(); }
   else if(e.key === 'boitedefiches_mistakeIds'){ loadMistakes(); refreshHome(); }
   else if(e.key === 'boitedefiches_myWords'){ loadMyWords(); updateMyWordsChipLabel(); refreshHome(); }
-  else if(e.key === 'boitedefiches_days') loadTrainerData();
+  else if(e.key === 'boitedefiches_days' || e.key === 'boitedefiches_artStats') loadTrainerData();
   else if(e.key === 'boitedefiches_customList'){ loadCustomList(); refreshHome(); }
 });
 
@@ -2573,6 +2579,7 @@ function startRound(kind, questions){
   renderQuestion();
 }
 function buildRound(kind = 'normal'){
+  if(kind === 'art') return startRound(kind, buildArtQuestions());
   refreshUnlockedBands();
   const words = wordsFor(kind);
   const small = kind === 'mistakes' || kind === 'mywords';
@@ -2664,7 +2671,7 @@ function renderQuestion(){
   const q = roundQuestions[currentIndex];
   round.answered = false;
   const card = document.getElementById('card');
-  renderChoiceQuestion(card, q);
+  if(q.type === 'art') renderArtQuestion(card, q); else renderChoiceQuestion(card, q);
   document.getElementById('skipBtn').addEventListener('click', ()=>{ round.done.add(q.key); nextQuestion(); });
   document.getElementById('nextBtnBottom').classList.remove('show');
   showRoundProgress();
@@ -2720,7 +2727,7 @@ function finishAnswer(q, isCorrect, record){
   }
   if(isCorrect || q.tries >= MAX_RETRIES) round.done.add(q.key);
   else {
-    const again = { ...q, tries: q.tries + 1, options: shuffle(q.options.slice()) };
+    const again = { ...q, tries: q.tries + 1, options: q.options && shuffle(q.options.slice()) };
     roundQuestions.splice(Math.min(currentIndex + 4 + Math.floor(Math.random() * 3), roundQuestions.length), 0, again);
   }
   const stamp = document.getElementById('stamp');
@@ -2745,6 +2752,7 @@ document.getElementById('nextBtnBottom').addEventListener('click', nextQuestion)
 
 function wrongRow(q){
   const w = q.word;
+  if(q.type === 'art') return { main: artLabel(w) + escapeHtml(w.fr), sub: escapeHtml(w.ro), say: artWord(w) + ' ' + w.fr };
   if(w.level === 'ANTSYN' || w.level === 'VERBS') return { main: q.correct.html, sub: `${q.direction}: ${w.level === 'VERBS' ? q.questionLabel + ' · ' : ''}${escapeHtml(q.prompt.value)}`, say: q.correct.value };
   return { main: formatSide(w, 'fr').html, sub: escapeHtml(w.ro), say: w.fr };
 }
@@ -2773,7 +2781,7 @@ function showEndScreen(){
   if(rows.length) document.getElementById('repeatBtn').addEventListener('click', ()=>{
     const next = r.next || r.kind;
     const words = r.wrong.map(q => q.word);
-    startRound('repeat', questionsFor(words, words, true));
+    startRound('repeat', r.wrong[0].type ? r.wrong.map(q => ({ ...q })) : questionsFor(words, words, true));
     round.next = next; // „Rundă nouă” revine la felul de exercitiu de dinainte
   });
 }
@@ -2781,6 +2789,95 @@ document.getElementById('card').addEventListener('click', (e)=>{
   const go = e.target.closest('[data-go]');
   if(go) go.dataset.go === 'home' ? closeExercise() : buildRound('normal');
 });
+
+/* ---------- antrenorul le/la ----------
+   Istoric separat (boitedefiches_artStats): a sti sensul nu inseamna a sti genul.
+   In fata vocalei articolul e l' si ascunde genul: acolo se alege intre un si une. */
+let artStats = {};
+const cleanArtStats = (o)=>{
+  if(!isPlainObject(o)) return null;
+  const out = {};
+  Object.keys(o).forEach(id=>{ const s = o[id]; if(isSafeId(id) && isPlainObject(s)) out[id] = { a: nonNegNum(s.a), c: nonNegNum(s.c), s: nonNegNum(s.s), t: nonNegNum(s.t) }; });
+  return out;
+};
+function mergeArtStats(local, imported){
+  const out = { ...local };
+  Object.keys(imported).forEach(id=>{
+    const l = out[id], i = imported[id];
+    out[id] = l ? { ...(i.t > l.t ? i : l), a: Math.max(l.a, i.a), c: Math.max(l.c, i.c) } : i;
+  });
+  return out;
+}
+/* Scoase din antrenor. NEVERIFICAT de un vorbitor nativ.
+   1) persoane care pot fi si „le”, si „la”; 2) doua genuri cu doua sensuri (le livre / la livre) sau acelasi sens;
+   3) cuvinte folosite fara articol ori care nu sunt substantive obisnuite; 4) traducere nesigura in lista. */
+const ART_SKIP = new Set(`adulte adversaire amateur ancêtre artiste auteur boss camarade capitaine chauffeur chef collègue colonel commandant
+  commissaire concierge dentiste détective disciple docteur élève enfant flic gosse gouverneur guide hôte hypocrite ingénieur intermédiaire
+  journaliste juge lieutenant locataire maire malade médecin membre ministre partenaire photographe pilote pirate poète pote procureur prof
+  professeur propriétaire psychiatre psychologue psychopathe punk secrétaire sénateur soldat spécialiste touriste zombie
+  aide après-midi basket critique garde livre manche mémoire mi-temps mode mort moule physique poêle politique poste solde somme tour vase voile
+  brave demi demie internet mien midi minuit vôtre janvier février mars avril mai juin juillet août septembre octobre novembre décembre
+  louche`.split(/\s+/));
+const ART_RULES = [ // [terminatie, articol, aproape mereu?]
+  ['tion','la',1],['sion','la',1],['aison','la',1],['ance','la',1],['ence','la',1],['ude','la',1],['ette','la',1],['esse','la',1],
+  ['isme','le',1],['ment','le',1],['eau','le',1],['oir','le',1],['teur','le',1],
+  ['ière','la'],['elle','la'],['ille','la'],['ique','la'],['ine','la'],['ise','la'],['ure','la'],['té','la'],['ée','la'],['ie','la'],
+  ['age','le'],['euil','le'],['eil','le'],['ail','le'],['ard','le'],['ier','le'],['al','le'],['et','le'],['in','le']];
+let artNouns = null;
+function getArtNouns(){
+  return artNouns || (artNouns = BUILTIN.filter(w => ['le','la'].includes(w.artikel) && !/^[A-ZÀ-Ý]/.test(w.fr) && !ART_SKIP.has(w.fr)));
+}
+const artWord = (w)=> needsElision(w.fr) ? (w.artikel === 'le' ? 'un' : 'une') : w.artikel;
+const artLabel = (w)=> `<span class="art art-${w.artikel}">${artWord(w)}</span> `;
+function artRule(w){
+  if(w.artikel === 'la' && /eur$/.test(w.fr)) return 'Multe cuvinte în -eur care nu numesc persoane sau aparate sunt feminine: la couleur, la peur.';
+  const r = ART_RULES.find(([end]) => w.fr.endsWith(end));
+  if(r && r[1] !== w.artikel) return `Excepție: cele mai multe cuvinte în -${r[0]} sunt ${r[1] === 'le' ? 'masculine' : 'feminine'}.`;
+  if(r && w.fr.length > r[0].length + 1) return `Cuvintele terminate în -${r[0]} sunt ${r[2] ? 'aproape mereu' : 'de obicei'} ${r[1] === 'le' ? 'masculine' : 'feminine'}.`;
+  return 'Terminația nu ajută aici: învață cuvântul împreună cu articolul.';
+}
+function buildArtQuestions(){
+  let words = getArtNouns().filter(w => selectedLevels.has(w.level));
+  if(words.length < roundSize) words = getArtNouns().filter(w => w.level === 'A1' || w.level === 'A2');
+  // cuvintele noi intra pe rand, in ordinea frecventei; cele gresite revin primele
+  const fresh = words.filter(w => !artStats[w.id]).slice(0, 60);
+  const cand = words.filter(w => artStats[w.id]).concat(fresh);
+  const weight = (w)=>{ const s = artStats[w.id]; return !s ? 1 : s.s === 0 ? 5 : s.s === 1 ? 1.5 : 0.6 / s.s; };
+  return cand.map(w => [Math.pow(Math.random(), 1 / weight(w)), w]).sort((a, b) => b[0] - a[0]).slice(0, roundSize)
+    .map(([, w]) => ({ type: 'art', id: w.id, word: w, correct: { value: w.artikel } }));
+}
+function renderArtQuestion(card, q){
+  const w = q.word, elided = needsElision(w.fr);
+  card.innerHTML = `
+    <div class="fisa"><div class="deco"></div>
+      ${tagRow(q, '<span>Masculin sau feminin?</span>')}
+      <div class="prompt-area">
+        <div class="prompt-label">${escapeHtml(w.ro)}</div>
+        <div class="prompt-row"><div class="prompt-word${w.fr.length > 16 ? ' long' : ''}" lang="fr"><span id="artSlot">${elided ? "l'" : ''}</span>${escapeHtml(w.fr)}</div>
+          <span class="opt-icons" id="artIcons"><button class="speak-btn" aria-label="Ascultă">${icon('snd')}</button></span></div>
+      </div>
+      <div class="rule" id="artRule" aria-live="polite"></div>
+    </div>
+    <div class="art-row">${[['le','un','masculin'],['la','une','feminin']].map(([a, u, g]) => `<button class="art-btn ${a}" data-art="${a}"><span lang="fr">${elided ? u : a}</span><small>${g}</small></button>`).join('')}</div>`;
+  card.querySelector('#artIcons button').addEventListener('click', ()=> speakFrench(`${artWord(w)} ${w.fr}`));
+  const btns = card.querySelectorAll('.art-btn');
+  btns.forEach(b => b.addEventListener('click', ()=>{
+    if(round.answered) return;
+    const ok = b.dataset.art === w.artikel;
+    btns.forEach(x=>{ x.setAttribute('aria-disabled', 'true'); x.classList.toggle('off', x.dataset.art !== w.artikel); });
+    if(!ok) b.classList.add('picked');
+    document.getElementById('artSlot').innerHTML = artLabel(w);
+    document.getElementById('artIcons').classList.add('show');
+    card.querySelector('.fisa').classList.add('g-' + w.artikel);
+    document.getElementById('artRule').innerHTML = escapeHtml(artRule(w)).replace(/ (-[^ ]+)/g, ' <span style="white-space:nowrap">$1</span>'); // „-tion” nu se rupe la cratima
+    finishAnswer(q, ok, ()=>{
+      const s = artStats[w.id] || (artStats[w.id] = { a:0, c:0, s:0, t:0 });
+      s.a++; s.t = Date.now(); if(ok){ s.c++; s.s++; } else s.s = 0;
+      writeStored('boitedefiches_artStats', artStats);
+      noteAnswer();
+    });
+  }));
+}
 const TAB_TITLES = { azi: 'Azi', cuvinte: 'Cuvinte', vorbeste: 'Vorbește', progres: 'Progres' };
 let currentTab = 'azi';
 const exScreen = document.getElementById('exScreen'), homeScreen = document.getElementById('home'), homeHead = document.querySelector('.home-head');
@@ -2814,7 +2911,7 @@ function closeExercise(){
   refreshInstallUI();
 }
 document.getElementById('exCloseBtn').addEventListener('click', closeExercise);
-[['goBtn','normal'],['mistakesBtn','mistakes'],['verbBtn','verbe'],['antsynBtn','antsin']]
+[['goBtn','normal'],['mistakesBtn','mistakes'],['artBtn','art'],['verbBtn','verbe'],['antsynBtn','antsin']]
   .forEach(([id, kind]) => document.getElementById(id).addEventListener('click', ()=> openExercise(kind)));
 document.querySelectorAll('[data-first]').forEach(b => b.addEventListener('click', ()=>{ setLevels(b.dataset.first.split(',')); openExercise('normal'); }));
 // nivelurile, directia sau ordinea s-au schimbat: runda inceputa nu mai corespunde
@@ -3335,11 +3432,11 @@ document.getElementById('exportMyWordsBtn').addEventListener('click', ()=>{
 const BACKUP_SETTINGS_KEYS = ['boitedefiches_prefs', 'boitedefiches_voiceURI', 'boitedefiches_voiceURIRo', 'boitedefiches_theme', 'boitedefiches_fontZoom', 'boitedefiches_speechRate', 'boitedefiches_ttsVolume', 'boitedefiches_vpRole'];
 
 /* ---------- backup complet (statistici + preferinte + greseli + streak), ca fisier .json ---------- */
-const BACKUP_KEYS = ['boitedefiches_wordStats', 'boitedefiches_mistakeIds', 'boitedefiches_streak', 'boitedefiches_myWords', 'boitedefiches_customList', 'boitedefiches_days'].concat(BACKUP_SETTINGS_KEYS);
+const BACKUP_KEYS = ['boitedefiches_wordStats', 'boitedefiches_mistakeIds', 'boitedefiches_streak', 'boitedefiches_myWords', 'boitedefiches_customList', 'boitedefiches_days', 'boitedefiches_artStats'].concat(BACKUP_SETTINGS_KEYS);
 // chei care reprezinta PROGRES real, de combinat intre dispozitive (nu doar suprascris) -
 // prefs/voiceURI raman EXCLUSE intentionat: sunt preferinte locale ale dispozitivului
 // (ce nivel ai selectat acum, ce voce foloseste telefonul asta), nu are sens sa le "combini"
-const BACKUP_MERGE_KEYS = ['boitedefiches_wordStats', 'boitedefiches_mistakeIds', 'boitedefiches_streak', 'boitedefiches_myWords', 'boitedefiches_customList', 'boitedefiches_days', 'boitedefiches_aiHistory'];
+const BACKUP_MERGE_KEYS = ['boitedefiches_wordStats', 'boitedefiches_mistakeIds', 'boitedefiches_streak', 'boitedefiches_myWords', 'boitedefiches_customList', 'boitedefiches_days', 'boitedefiches_artStats', 'boitedefiches_aiHistory'];
 // Maximul, nu suma: istoricul comun celor doua dispozitive s-ar numara de doua ori, iar acelasi
 // backup importat repetat ar umfla statisticile (10 -> 20 -> 30 de incercari)
 function mergeWordStats(local, imported){
@@ -3488,6 +3585,7 @@ document.getElementById('backupFileInput').addEventListener('change', (e)=>{
         boitedefiches_streak:     [cleanStreak, null, mergeStreak],
         boitedefiches_customList: [cleanCustomList, null, mergeCustomList],
         boitedefiches_days:       [cleanDayLog, {}, mergeDayLog],
+        boitedefiches_artStats:   [cleanArtStats, {}, mergeArtStats],
         boitedefiches_aiHistory:  [cleanAiHistory, [], mergeAiHistory]
       };
       const failed = [];
@@ -6215,7 +6313,7 @@ document.addEventListener('click', navScheduleSync);
 document.addEventListener('keydown', (e)=>{
   if(e.key === 'Escape' && navCloseTop()) navScheduleSync();
   if(/^[1-4]$/.test(e.key) && !exScreen.hidden && !e.ctrlKey && !e.metaKey && !e.altKey && !isShown('aaSheet')){
-    const b = document.querySelectorAll('#card .opt')[e.key - 1];
+    const b = document.querySelectorAll('#card .opt, #card .art-btn')[e.key - 1];
     if(b) b.click();
   }
   const chip = e.target.closest && e.target.closest('span.chip[role="button"], .search-result-row');
