@@ -18,7 +18,7 @@ const {open,check,end}=require('./lib');(async()=>{const p=await open();await p.
  await up('l1.csv',l(['pomme','poire','cerise','prune']));await p.evaluate(()=>{for(let i=0;i<5;i++)recordAnswer('C-001',true)});
  r=await up('l2.csv',l(['chien','chat','souris','cheval']));const s=await p.evaluate(()=>wordStats['C-001']);check('a doua lista nu mosteneste progresul primei',!(s&&r.w.id==='C-001'),`${r.w.fr} are deja streak ${s&&s.streak}`);
  await p.evaluate(()=>recordAnswer('C-002',false));await p.reload();await p.waitForTimeout(400);
- const z=await p.evaluate(()=>({custom:customWords.length,chipCustom:customChip.textContent,chip:mistakesModeChip.textContent,mapate:mistakeIds.filter(i=>allWordsById()[i]).length}));check('lista proprie supravietuieste repornirii',z.custom>0,z);
+ const z=await p.evaluate(()=>({custom:customWords.length,chipCustom:customChip.textContent,chip:mistakesCount.textContent,mapate:mistakeIds.filter(i=>allWordsById()[i]).length}));check('lista proprie supravietuieste repornirii',z.custom>0,z);
  await p.evaluate(()=>openSheet());
  // reimport acelasi fisier corectat
  check('campul de fisier se goleste',await p.evaluate(()=>/value\s*=\s*''/.test(handleFile.toString())));

@@ -1,5 +1,5 @@
 const {open,SPEECH,KEY,H,reply,api,check,end}=require('./lib');(async()=>{
- const go=async(h)=>{const p=await open({ls:{...KEY},init:SPEECH});await api(p,h||(r=>r.fulfill(reply('Bonjour ! Ça va ?'))));await p.evaluate(()=>{delete self.LanguageModel;openAiSheet();aiHubVoicePartnerBtn.click()});await p.waitForTimeout(150);await p.evaluate(()=>startVoicePartnerClaudeMode());return p};
+ const go=async(h)=>{const p=await open({ls:{...KEY},init:SPEECH});await api(p,h||(r=>r.fulfill(reply('Bonjour ! Ça va ?'))));await p.evaluate(()=>{delete self.LanguageModel;(closeExercise(),showTab('vorbeste'));aiHubVoicePartnerBtn.click()});await p.waitForTimeout(150);await p.evaluate(()=>startVoicePartnerClaudeMode());return p};
  const send=async(p,t)=>{await p.fill('#aiVoicePartnerTextInput',t);await p.locator('#aiVoicePartnerTextSendBtn').click();await p.waitForTimeout(300)};
  const st=p=>p.evaluate(()=>({s:vpState,st:aiVoicePartnerStatus.textContent,h:vpClaudeHistory.map(x=>x.role+':'+x.content),dis:aiVoicePartnerTalkBtn.disabled,utt:__utt.length}));
  let p=await go(r=>r.fulfill({status:529,contentType:'application/json',headers:H,body:'{"error":{"message":"Overloaded"}}'}));await send(p,'Bonjour');await p.waitForTimeout(3300);let r=await st(p);check('eroarea AI e vizibila',!!r.st,r);

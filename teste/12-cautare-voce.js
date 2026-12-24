@@ -1,5 +1,5 @@
 const {open,SPEECH,check,end}=require('./lib');(async()=>{let p=await open({init:SPEECH});
- await p.evaluate(()=>openModuleSheet());await p.waitForTimeout(500);
+ await p.evaluate(()=>(closeExercise(),showTab('cuvinte')));await p.waitForTimeout(500);
  const s=async q=>{await p.fill('#wordSearchInput','');await p.fill('#wordSearchInput',q);await p.waitForTimeout(900);return p.evaluate(()=>wordSearchResults.innerText.slice(0,60).replace(/\n/g,' '))};
  for(const [q,w] of [['ecole','école'],['garcon','garçon'],['etre','être'],['coeur','cœur'],['tete','tête'],["l'école",'école'],['la maison','maison'],['masina','mașină']]){const r=await s(q);const db=await p.evaluate(x=>BUILTIN.some(b=>b.fr===x||b.ro===x),w);check(`cautare „${q}" gaseste „${w}" (in vocabular: ${db})`,r.toLowerCase().includes(w)&&!/Nu am găsit/.test(r),r)}
  // cat din vocabular nu se gaseste fara accente
@@ -19,6 +19,6 @@ const {open,SPEECH,check,end}=require('./lib');(async()=>{let p=await open({init
  check('dictare: „Qu\'est-ce que…" primeste ?',d[2].endsWith('?')&&d[1].endsWith('?'),d[1]+' '+d[2]);check('dictare: „Quand il pleut…" nu e intrebare',!d[11].endsWith('?'),d[11]);
  await p.done();
  // dictarea sterge textul scris
- p=await open({init:SPEECH,ls:{claudeApiKey:'sk-ant-x'}});await p.evaluate(()=>openAiSheet());await p.locator('#aiHubTranslateBtn').click();await p.fill('#aiInputText','un text lung scris de mana');await p.locator('#aiVoiceBtn').click();await p.evaluate(()=>__recs.at(-1).fail('no-speech'));const t=await p.evaluate(()=>aiInputText.value);check('dictare esuata: textul scris inainte ramane',t.length>0,JSON.stringify(t));
+ p=await open({init:SPEECH,ls:{claudeApiKey:'sk-ant-x'}});await p.evaluate(()=>(closeExercise(),showTab('vorbeste')));await p.locator('#aiHubTranslateBtn').click();await p.fill('#aiInputText','un text lung scris de mana');await p.locator('#aiVoiceBtn').click();await p.evaluate(()=>__recs.at(-1).fail('no-speech'));const t=await p.evaluate(()=>aiInputText.value);check('dictare esuata: textul scris inainte ramane',t.length>0,JSON.stringify(t));
  await p.locator('#aiVoiceBtn').click();await p.evaluate(()=>closeAiSheet());check('inchiderea panoului AI opreste dictarea',!(await p.evaluate(()=>__recs.at(-1).on)));
  await p.done();end()})();

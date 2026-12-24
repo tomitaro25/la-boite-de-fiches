@@ -33,5 +33,4 @@ SOFTWARE.
 
 3. Componente ale altora, cu licențele lor
    - lib/xlsx.full.min.js — SheetJS Community Edition 0.20.3, Apache 2.0
-   - fonts/literata-*, fonts/ibm-plex-mono-* — SIL Open Font License 1.1
-   - fonts/special-elite-* — Apache 2.0
+   - fonts/jost-*, fonts/figtree-* — SIL Open Font License 1.1

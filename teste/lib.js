@@ -8,6 +8,7 @@ async function open(o={}){
   if(o.ls) await c.addInitScript(ls=>{ if(sessionStorage.__s) return; sessionStorage.__s=1; for(const k in ls) localStorage.setItem('boitedefiches_'+k, typeof ls[k]==='string'?ls[k]:JSON.stringify(ls[k])); },o.ls);
   if(o.init) await c.addInitScript(o.init);
   await p.goto(URL); await p.waitForTimeout(o.clock?100:350);
+  if(!o.acasa) await p.evaluate(()=>openExercise('normal')); // majoritatea testelor pornesc din fisa
   p.done=()=>b.close(); return p;
 }
 const SPEECH=()=>{ window.__recs=[]; window.__utt=[];

@@ -1,6 +1,6 @@
 // prefixul conteaza: pe tomitaro25.github.io stau si alte aplicatii, cu cache-urile lor
 const CACHE_PREFIX = 'boite-de-fiches-';
-const CACHE_NAME = CACHE_PREFIX + 'v43'; // aceeasi versiune ca APP_VERSION din index.html
+const CACHE_NAME = CACHE_PREFIX + 'v44'; // aceeasi versiune ca APP_VERSION din index.html
 // cache:'reload' = direct de pe server; altfel instalarea putea lua fisierele vechi din cache-ul HTTP
 const fresh = (f) => new Request(f, { cache: 'reload' });
 const APP_SHELL = [
@@ -16,16 +16,10 @@ const APP_SHELL = [
 // instalarea versiunii noi NU eșuează (cache.addAll e "totul sau nimic") - textul cade doar
 // pe fonturile de rezervă, iar aplicația continuă să se actualizeze normal.
 const FONT_FILES = [
-  './fonts/literata-latin-opsz-normal.woff2',
-  './fonts/literata-latin-ext-opsz-normal.woff2',
-  './fonts/literata-latin-opsz-italic.woff2',
-  './fonts/literata-latin-ext-opsz-italic.woff2',
-  './fonts/ibm-plex-mono-latin-400-normal.woff2',
-  './fonts/ibm-plex-mono-latin-ext-400-normal.woff2',
-  './fonts/ibm-plex-mono-latin-600-normal.woff2',
-  './fonts/ibm-plex-mono-latin-ext-600-normal.woff2',
-  './fonts/special-elite-latin-400-normal.woff2',
-  './fonts/special-elite-latin-ext-400-normal.woff2'
+  './fonts/jost-latin-wght-normal.woff2',
+  './fonts/jost-latin-ext-wght-normal.woff2',
+  './fonts/figtree-latin-wght-normal.woff2',
+  './fonts/figtree-latin-ext-wght-normal.woff2'
 ];
 
 // Cititorul Excel (~880 KB) se salveaza tot la instalare, ca importul .xlsx sa mearga offline

@@ -2,20 +2,20 @@
 
 PWA (Progressive Web App) de exersat vocabular francez-român, fără build step — HTML/CSS/JS simplu, deschis direct din browser sau instalat pe telefon. Aplicație-soră a Karteikarten (DE-RO) și a variantei grecești, aceeași arhitectură de bază, găzduite separat pe GitHub Pages.
 
-**Documentul ăsta e pentru dezvoltatori** — arhitectură, structuri de date, decizii tehnice. Pentru explicații de utilizare, vezi secțiunea ❓ Ajutor din aplicație (acoperă fiecare modul, grupat pe părți, strict din perspectiva utilizatorului).
+**Documentul ăsta e pentru dezvoltatori** — arhitectură, structuri de date, decizii tehnice. Pentru explicații de utilizare, vezi ajutorul din aplicație (Setări și „Cheia Claude și ajutor”).
 
 ## Arhitectură
 
-Un singur fișier `index.html` (~6.600 de rânduri) conține tot: markup, CSS inline (`<style>`), și JS inline (`<script>`) — fără framework, fără build/bundler, fără dependențe npm la runtime. Vocabularul stă separat, în `vocab-data.js`, încărcat ca script extern (cache offline mai curat, fișier mare care nu se schimbă des).
+Un singur fișier `index.html` (~6.200 de rânduri) conține tot: markup, CSS inline (`<style>`), și JS inline (`<script>`) — fără framework, fără build/bundler, fără dependențe npm la runtime. Vocabularul stă separat, în `vocab-data.js`, încărcat ca script extern (cache offline mai curat, fișier mare care nu se schimbă des).
 
 - `index.html` — aplicația completă
 - `vocab-data.js` — `const VOCAB_DATA = [...]`, array de rânduri `[id, francez, română, articol('le'|'la'|''), nivel, categorie(nefolosit)]`
 - `manifest.json` — config PWA (nume, iconițe `any`+`maskable`, `display:standalone`)
 - `sw.js` — service worker: fiecare versiune își salvează propria copie completă (`boite-de-fiches-vNN`), care nu se mai schimbă; pagina și vocabularul rămân mereu din aceeași versiune. Șterge numai cache-urile cu prefixul propriu (pe domeniu stau și alte aplicații). La fiecare livrare se schimbă **împreună** `CACHE_NAME` (`sw.js`) și `APP_VERSION` (`index.html`); un test verifică
 - `lib/xlsx.full.min.js` — SheetJS 0.20.3 (copia npm `@e965/xlsx`), încărcat doar la importul Excel; SHA-256 `cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41`
-- `fonts/` — fonturile, găzduite local
+- `fonts/` — Jost (titluri, cuvinte) și Figtree (text), variabile, latin + latin-ext, găzduite local
 - `teste/` — testele automate (`./teste/ruleaza.sh`)
-- `icon-*.png` — 4 iconițe (192/512 × regulată/maskable), generate cu Pillow, tema tricoloră (steag francez, benzi verticale — spre deosebire de cel german, orizontal)
+- `icon-*.png` — 4 iconițe (192/512 × regulată/maskable), generate cu Pillow, tema tricoloră (steag francez, benzi verticale — spre deosebire de cel german, orizontal). Sunt încă în stilul dinainte de v44, la fel ca `og-image.png`
 
 ## Structuri de date cheie
 
@@ -29,7 +29,7 @@ Un singur fișier `index.html` (~6.600 de rânduri) conține tot: markup, CSS in
 
 **Atenție**: aceste intrări NU au `.fr`/`.ro` — orice cod care iterează peste `activeWords()` (pool combinat) și presupune implicit forma unui cuvânt normal trebuie să excludă explicit `level==='ANTSYN'`/`'VERBS'`. Exact aici a fost bug-ul critic de la v24 (`classifyWord()` crăpa pe aceste intrări la calculul distractorilor) — vezi changelog.
 
-**`localStorage`** — toate cheile prefixate cu `boitedefiches_` (izolare între aplicațiile-soră, găzduite pe același domeniu GitHub Pages — `localStorage` e izolat per *domeniu*, nu per aplicație). Chei: progres — `wordStats`, `mistakeIds`, `streak`, `myWords`, `customList`; setări — `prefs`, `voiceURI`, `voiceURIRo`, `theme`, `fontZoom`, `speechRate`, `ttsVolume`, `vpRole`; AI — `claudeApiKey`, `aiHistory`; diverse — `installed`, `installBannerDismissed`, `installSnoozeUntil`, `engaged`, `lastBackupAt`, `backupReminderSnooze`. Datele care nu se pot citi se păstrează în `<cheie>_corupt`. Backup-ul conține progresul și setările, istoricul AI doar la cerere, cheia API niciodată.
+**`localStorage`** — toate cheile prefixate cu `boitedefiches_` (izolare între aplicațiile-soră, găzduite pe același domeniu GitHub Pages — `localStorage` e izolat per *domeniu*, nu per aplicație). Chei: progres — `wordStats`, `mistakeIds`, `streak`, `myWords`, `customList`; setări — `prefs`, `voiceURI`, `voiceURIRo`, `theme`, `fontZoom`, `speechRate`, `ttsVolume`, `vpRole`; AI — `claudeApiKey`, `aiHistory`; diverse — `days` (răspunsuri pe zile, pentru graficul de 7 zile; intră în backup), `installed`, `installBannerDismissed`, `installSnoozeUntil`, `engaged`, `lastBackupAt`, `backupReminderSnooze`. Datele care nu se pot citi se păstrează în `<cheie>_corupt`. Backup-ul conține progresul și setările, istoricul AI doar la cerere, cheia API niciodată.
 
 ## Algoritmi cheie
 
@@ -54,7 +54,7 @@ Panou organizat ca hub (`aiSheet` → `showAiView(view)`, comută vizibilitatea 
 
 **Modulul „Cuvinte noi în context"** — 2 texte (redus de la 3 la v31, pentru mai puțină diluare de atenție), generate într-un apel (`buildContextTextPrompt()`, `splitIntoTexts(raw, n)` generalizată), procesate SEPARAT, în PARALEL (`Promise.all`) — fiecare text trece prin `translateWithReview()` complet (formă + fidelitate), apoi marcare `{{...}}` cu verificare de siguranță PE LINIE (dacă eliminarea marcajelor nu reproduce exact linia originală, rămâne nemarcată). `parseTaggedAiResult()` e „marker-aware" central — orice linie cu `{{` se randează cu `renderWithMarkers()` (span roșu), deci Istoricul/exportul beneficiază automat.
 
-**Navigare** — toate panourile (Setări, Module, lista de cuvinte, „Cuvinte în pereche", AI) sunt `.sheet.sheet-fullscreen`, cu antet fix (`.sheet-header-sticky`) și corp derulabil (`.sheet-body-scroll`). Întoarcerea contextuală: `wordListReturnTo` ('module' | 'ai-context'), `AI_VIEW_INFO` (titlu + destinația lui ← pentru fiecare ecran AI); `closeAllSheets()` pentru click pe fundal, fără logica de întoarcere.
+**Navigare** — patru file (`showTab('azi'|'cuvinte'|'vorbeste'|'progres')`), ecranul de exercițiu (`openExercise('normal'|'mistakes'|'mywords'|'verbe'|'antsyn')`, `closeExercise()`) și panouri (Setări, Ce exersezi, lista de cuvinte, Perechi, AI), care sunt `.sheet.sheet-fullscreen`, cu antet fix (`.sheet-header-sticky`) și corp derulabil (`.sheet-body-scroll`). Întoarcerea contextuală: `wordListReturnTo`, `AI_VIEW_INFO` (titlu + destinația lui ← pentru fiecare ecran AI); `closeAllSheets()` pentru click pe fundal, fără logica de întoarcere.
 
 **Lista „Cuvintele mele exersate"** (`wordListSheet`, mod `'browse'`/`'select'`) — orice cuvânt cu `attempts>0`, căutare liberă RO/FR, sortare (stelute ↓/↑, alfabetic, doar greșite). În mod selecție, butonul de confirmare (`floatingConfirmButtonHtml()`) e generat dinamic și inserat direct în fluxul DOM, imediat după rândul pe care s-a dat ultimul click (`wordListLastClickedId`) — nu `position:fixed` (variantă abandonată la v32, se putea suprapune vizual cu alte elemente, independent de contextul interacțiunii). Tranziții între `aiSheet`↔`wordListSheet` fără suprapunere: se elimină `.show` doar de pe panoul curent (overlay-ul rămâne), se așteaptă 250ms (durata reală a tranziției CSS, `.sheet{transition:transform 0.25s...}`) înainte de a adăuga `.show` pe următorul.
 
@@ -64,7 +64,7 @@ Sursă: [hermitdave/FrequencyWords](https://github.com/hermitdave/FrequencyWords
 
 ## Testare
 
-`./teste/ruleaza.sh` pornește aplicația local și rulează toate testele într-un Chromium real (are nevoie de node cu playwright și de python3). Acoperă: greșeli, niveluri, variante greșite, serie, import CSV/XLSX, backup, date corupte, erori AI (simulate), microfon și voce (simulate), navigare cu Înapoi/tastatură, elidare și conjugare, un profil v42, trecerea v42 → versiunea curentă, offline.
+`./teste/ruleaza.sh` pornește aplicația local și rulează toate testele într-un Chromium real (are nevoie de node cu playwright și de python3). Acoperă: greșeli, niveluri, variante greșite, serie, import CSV/XLSX, backup, date corupte, erori AI (simulate), microfon și voce (simulate), navigare cu Înapoi/tastatură, toate ecranele la 4 mărimi în ambele teme (derulare laterală, text ieșit, contrast), elidare și conjugare, un profil v42, trecerea v42/v43 → versiunea curentă, offline.
 
 Nu acoperă: telefoane reale, Safari/iPhone, Firefox, cititoare de ecran, voci și microfon reale, AI real. Regulile de limbă din teste nu sunt confirmate de un vorbitor nativ.
 
@@ -77,6 +77,16 @@ Fără server necesar — deschide `index.html` direct în browser (unele funcț
 Fișierele modificate se încarcă direct în acest repository (Add file → Upload files → Commit); GitHub Pages redeploy-ează automat în 1-2 minute. `CACHE_NAME` din `sw.js` se incrementează la fiecare livrare, ca service worker-ul să invalideze cache-ul vechi pe dispozitivele cu aplicația deja instalată.
 
 ## Changelog
+
+**v44** — aspect și navigare noi, direcția „Afișul”, pe structura Karteikarten v150 cu datele și regulile franceze.
+- **Patru file**: Azi, Cuvinte, Vorbește, Progres. Pe Azi: peisajul (Mont-Saint-Michel, desenat ca SVG, cu variantă de noapte), butonul mare de rundă, greșelile și zilele la rând.
+- **Runda** se poate întrerupe și continua; greșelile revin în aceeași rundă; la final apar cuvintele de reținut și „Repetă greșelile”.
+- **Verbe, Antonime și sinonime, Perechi** pornesc direct de pe Azi, fără să schimbe nivelurile alese. Nivelurile, direcția și ordinea stau în „Ce exersezi”.
+- **Primul ecran** întreabă nivelul, doar la cine nu are încă progres.
+- **Progres**: răspunsuri pe ultimele 7 zile (se numără de la v44 încolo), progres pe niveluri.
+- **Fonturi**: Jost și Figtree în loc de Literata, IBM Plex Mono și Special Elite. Teme de zi și de noapte noi; `le` albastru, `la` roz.
+- **Neverificat de un vorbitor nativ**: textele noi din interfață.
+- Cheile din `localStorage` și ID-urile cuvintelor sunt neschimbate; singura cheie nouă e `boitedefiches_days`.
 
 **v43** — reparații, aproape fără schimbări de aspect.
 - **Offline și actualizări**: aplicația nu mai șterge cache-urile altor aplicații de pe domeniu; pagina nouă nu se mai combină cu vocabularul vechi; merge offline și de la adresa fără `index.html`.

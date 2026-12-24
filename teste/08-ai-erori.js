@@ -1,6 +1,6 @@
 const {open,SPEECH,KEY,H,reply,api,check,end}=require('./lib');(async()=>{
  const ws=Object.fromEntries(Array.from({length:20},(_,i)=>['A1-'+String(i+1).padStart(4,'0'),{attempts:3,correct:3,streak:3,lastSeenAt:1}]));
- const go=async(h,ex={})=>{const p=await open({ls:{...KEY,wordStats:ws,...ex},init:SPEECH});await api(p,h);await p.evaluate(()=>openAiSheet());return p};
+ const go=async(h,ex={})=>{const p=await open({ls:{...KEY,wordStats:ws,...ex},init:SPEECH});await api(p,h);await p.evaluate(()=>(closeExercise(),showTab('vorbeste')));return p};
  const err=(s,m)=>r=>r.fulfill({status:s,contentType:'application/json',headers:H,body:JSON.stringify({type:'error',error:{type:'x',message:m}})});
  const tr=async(p,ms=700)=>{await p.locator('#aiHubTranslateBtn').click();await p.fill('#aiInputText','Merg acasa');await p.locator('#aiTranslateBtn').click();await p.waitForTimeout(ms);return p.evaluate(()=>({st:aiStatus.textContent,res:aiResultBox.textContent,vis:aiResultSection.style.display}))};
  for(const [n,h] of [['401',err(401,'invalid x-api-key')],['429',err(429,'This request would exceed your organization’s rate limit')],['529',err(529,'Overloaded')],['400 credit',err(400,'Your credit balance is too low to access the Anthropic API.')],['retea',r=>r.abort()],['JSON stricat',r=>r.fulfill({status:200,headers:H,body:'<html>'})]]){
