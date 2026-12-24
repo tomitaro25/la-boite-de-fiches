@@ -21,7 +21,7 @@ Un singur fișier `index.html` (~6.200 de rânduri) conține tot: markup, CSS in
 
 **Cuvânt normal** (din `BUILTIN`, derivat din `VOCAB_DATA`, sau din `myWords`): `{id, fr, ro, artikel, level, category}`.
 
-**`wordStats[id]`** — progresul per cuvânt: `{attempts, correct, streak, mistakeFlag}`. `streak` = răspunsuri corecte consecutive (resetat la orice greșeală); stelutele afișate = `streak+1`. `mistakeFlag` marchează o greșeală „activă" — se șterge automat după 3 răspunsuri corecte la rând de la ultima greșeală (mecanismul de „iertare").
+**`wordStats[id]`** — progresul per cuvânt: `{attempts, correct, streak, mistakeFlag, lastSeenAt, fs, fd, f0}` (`fs` = stabilitate în zile, `fd` = dificultate 1–10, `f0` = prima întâlnire; vezi planul zilei). `streak` = răspunsuri corecte consecutive (resetat la orice greșeală); stelutele afișate = `streak+1`. `mistakeFlag` marchează o greșeală „activă" — se șterge automat după 3 răspunsuri corecte la rând de la ultima greșeală (mecanismul de „iertare").
 
 **Niveluri „virtuale"**, structuri de date diferite de un cuvânt normal, generate din funcții dedicate, nu din `VOCAB_DATA`:
 - `ANTSYN_ENTRIES` (din `ANTONYM_PAIRS`/`SYNONYM_PAIRS`) — `{id, level:'ANTSYN', qtype, word, answer}`
@@ -77,6 +77,15 @@ Fără server necesar — deschide `index.html` direct în browser (unele funcț
 Fișierele modificate se încarcă direct în acest repository (Add file → Upload files → Commit); GitHub Pages redeploy-ează automat în 1-2 minute. `CACHE_NAME` din `sw.js` se incrementează la fiecare livrare, ca service worker-ul să invalideze cache-ul vechi pe dispozitivele cu aplicația deja instalată.
 
 ## Changelog
+
+**v45** — planul zilei.
+- **Pe Azi**: câte cuvinte sunt de repetat, câte noi și câte ai exersat azi. Când planul e gata, aplicația o spune și arată ce urmează mâine; se pot face oricâte runde în plus.
+- **Când revine un cuvânt**: algoritmul FSRS-6, cu parametrii impliciți și ținta de reținere 90%, același ca în Karteikarten. Cel mult 60 de repetări pe zi, ca o pauză lungă să nu lase un munte de restanțe.
+- **Cuvinte noi pe zi**: 0, 5, 10 (implicit) sau 20, în „Ce exersezi”. La A1–B2 rămâne ordinea după frecvență, pe benzi de 200.
+- **Progresul vechi rămâne**: cuvintele exersate înainte pornesc de la o estimare din istoricul lor. Nicio cheie nouă în `localStorage`; câmpurile noi `fs`, `fd`, `f0` stau în `wordStats`, deci intră în backup.
+- „Ordinea cuvintelor”: „Inteligent” se numește acum „Pe plan”; „La întâmplare” e neschimbat. Verbele și antonimele nu intră în plan.
+- **Limite**: planul cuprinde doar nivelurile alese; ambele direcții (FR → RO și RO → FR) împart aceeași memorie a cuvântului; un răspuns ghicit din patru variante contează ca știut.
+- **Neverificat de un vorbitor nativ**: textele noi din interfață.
 
 **v44** — aspect și navigare noi, direcția „Afișul”, pe structura Karteikarten v150 cu datele și regulile franceze.
 - **Patru file**: Azi, Cuvinte, Vorbește, Progres. Pe Azi: peisajul (Mont-Saint-Michel, desenat ca SVG, cu variantă de noapte), butonul mare de rundă, greșelile și zilele la rând.
