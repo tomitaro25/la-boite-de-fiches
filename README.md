@@ -33,7 +33,7 @@ Două pagini, fără framework, fără build/bundler, fără dependențe npm la 
 
 **Atenție**: aceste intrări NU au `.fr`/`.ro` — orice cod care iterează peste `activeWords()` (pool combinat) și presupune implicit forma unui cuvânt normal trebuie să excludă explicit `level==='ANTSYN'`/`'VERBS'`. Exact aici a fost bug-ul critic de la v24 (`classifyWord()` crăpa pe aceste intrări la calculul distractorilor) — vezi changelog.
 
-**`localStorage`** — toate cheile prefixate cu `boitedefiches_` (izolare între aplicațiile-soră, găzduite pe același domeniu GitHub Pages — `localStorage` e izolat per *domeniu*, nu per aplicație). Chei: progres — `wordStats`, `mistakeIds`, `streak`, `myWords`, `customList`; setări — `prefs`, `voiceURI`, `voiceURIRo`, `theme`, `fontZoom`, `speechRate`, `ttsVolume`, `vpRole`; AI — `claudeApiKey`, `aiHistory`; diverse — `days` (răspunsuri pe zile, pentru graficul de 7 zile; intră în backup), `installed`, `installBannerDismissed`, `installSnoozeUntil`, `engaged`, `lastBackupAt`, `backupReminderSnooze`. Datele care nu se pot citi se păstrează în `<cheie>_corupt`. Backup-ul conține progresul și setările, istoricul AI doar la cerere, cheia API niciodată.
+**`localStorage`** — toate cheile prefixate cu `boitedefiches_` (izolare între aplicațiile-soră, găzduite pe același domeniu GitHub Pages — `localStorage` e izolat per *domeniu*, nu per aplicație). Chei: progres — `numStats`, `artStats`, `wordStats`, `mistakeIds`, `streak`, `myWords`, `customList`; setări — `prefs`, `voiceURI`, `voiceURIRo`, `theme`, `fontZoom`, `speechRate`, `ttsVolume`, `vpRole`; AI — `claudeApiKey`, `aiHistory`; diverse — `days` (răspunsuri pe zile, pentru graficul de 7 zile; intră în backup), `installed`, `installBannerDismissed`, `installSnoozeUntil`, `engaged`, `lastBackupAt`, `backupReminderSnooze`. Datele care nu se pot citi se păstrează în `<cheie>_corupt`. Backup-ul conține progresul și setările, istoricul AI doar la cerere, cheia API niciodată.
 
 **Două limbi** — `boitedefiches_mode` (`fr` implicit sau `ro`) ține minte alegerea; `index.html` trimite la `roumain.html` când e `ro`; `?mode=fr` și `?mode=ro` o schimbă. Progresul e separat: româna folosește `boitedefiches_ro_wordStats`, `_mistakeIds`, `_streak`, `_days`, `_skills` (exercițiile), `_prefs`. Comune: tema, mărimea textului, vocea, cheia AI. Backup-ul din oricare pagină conține și combină ambele limbi.
 
@@ -83,6 +83,14 @@ Fără server necesar — deschide `index.html` direct în browser (unele funcț
 Fișierele modificate se încarcă direct în acest repository (Add file → Upload files → Commit); GitHub Pages redeploy-ează automat în 1-2 minute. `CACHE_NAME` din `sw.js` se incrementează la fiecare livrare, ca service worker-ul să invalideze cache-ul vechi pe dispozitivele cu aplicația deja instalată.
 
 ## Changelog
+
+**v49** — numere, ore și prețuri.
+- **„Numere, ore și prețuri”** pe Azi: runde de 15, după auz și în scris. Miezul e 70–99; mai sunt sute, ore în vorbire (*huit heures moins le quart*), ore de tren, prețuri, ani, date și finaluri de numere de telefon (numai ultimele șase cifre, ca să nu se formeze numărul unui om real).
+- **Variantele** au aceeași cifră la coadă (62, 72, 82, 92), deci trebuie auzită zecea. După răspuns apar textul și regula; *septante* și *nonante* apar numai ca explicație.
+- **„Mai rar”** și **„Arată textul”**; fără voce franceză apare textul scris.
+- **Scriere**: ortografia tradițională (*soixante et onze*, *deux cent un*). Numerele 0–1.999 au fost comparate cu biblioteca `num2words`: nicio diferență.
+- **Istoric separat**: `boitedefiches_numStats` (ca `artStats`; `n75` pentru numerele 60–99, felul întrebării pentru rest), inclus în backup. Numerele greșite revin mai des.
+- **Neverificat de un vorbitor nativ**: regulile, formulările orelor și ale prețurilor.
 
 **v48** — faptele „Le savais-tu ?” verificate la sursă.
 - **Corectate patru texte**: Moș Nicolae, Dragobete, Transfăgărășan (aveau detalii care nu apar în sursă) și Delta Dunării (sursele se contrazic dacă e cea mai mare din Europa, deci „una dintre cele mai mari”).

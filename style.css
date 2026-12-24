@@ -154,9 +154,17 @@ body.in-ex #installBanner, body.in-ex #backupReminderBanner, body.in-ex #updateB
 .art-btn[aria-disabled]{ cursor:default; } .art-btn.off{ opacity:.3; } .art-btn.picked{ opacity:.65; outline:3px solid var(--red); outline-offset:3px; }
 .rule{ position:relative; min-height:3em; font-size:1rem; line-height:1.5; }
 .opt.has-icons{ padding-right:4px; }
+/* numere: buton mare de ascultare, variantele pe doua coloane */
+.listen{ border:0; background:var(--card-bg); color:var(--ink); border-radius:50%; width:96px; height:96px; margin:0 auto; display:grid; place-items:center; position:relative; } .listen .i{ width:42px; height:42px; }
+.listen-links{ display:flex; flex-wrap:wrap; justify-content:center; gap:0 20px; position:relative; }
+.link-btn{ background:none; border:0; min-height:44px; color:var(--ink-soft); font:600 .95rem var(--font-ui); text-decoration:underline; text-underline-offset:4px; }
+.fisa.fit{ flex:0 0 auto; min-height:clamp(180px, 44vh, 380px); max-height:none; } /* creste cu regula, la text marit */
+.num-text{ text-align:center; font:600 1.25rem/1.35 var(--font-display); min-height:1.4em; position:relative; } .num-text:empty{ min-height:1.4em; }
+.num-opts{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 8.4rem), 1fr)); gap:10px; } .num-opts.wide{ grid-template-columns:1fr; }
+.num-opts .opt{ font-variant-numeric:tabular-nums; min-height:64px; } .num-opts.wide .opt{ min-height:56px; }
 /* locul iconitelor e rezervat de la inceput, ca variantele sa nu sara dupa raspuns */
 .opt-icons{ display:flex; flex-shrink:0; visibility:hidden; } .opt-icons.show{ visibility:visible; }
-.opt .mark{ display:none; flex-shrink:0; }
+.opt .mark{ display:none; flex-shrink:0; } .opt .mark .i{ display:block; }
 .opt.correct{ background:var(--opt-correct-bg); border-color:var(--green); } .opt.wrong{ background:var(--opt-wrong-bg); border-color:var(--red); }
 .opt.correct .mark-ok, .opt.wrong .mark-no{ display:block; } .opt.correct .mark{ color:var(--green); } .opt.wrong .mark{ color:var(--red); }
 .stamp{ display:none; align-items:center; gap:6px; font:700 0.95rem var(--font-ui); } .stamp .i{ width:20px; height:20px; }

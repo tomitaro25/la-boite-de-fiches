@@ -119,6 +119,7 @@
       <button class="row" id="antsynBtn"><span>Antonime<small>și sinonime</small></span></button>
       <button class="row" id="openPairMatchBtn"><span>Perechi<small>asculți și potrivești</small></span></button>
     </div>
+    <button class="row" id="numBtn"><span>Numere, ore și prețuri<small>asculți și alegi, mai ales de la 70 la 99</small></span><svg class="i"><use href="#i-next"/></svg></button>
   </div></main>
 
   <main class="tab" id="tab-cuvinte" hidden><div class="tab-in">
@@ -346,6 +347,8 @@
       <p><span class="stage-star gold">★</span> aurii: primele apariții ale cuvântului. <span class="stage-star green">★★★★</span> verzi: știut de cel puțin trei ori la rând, apare mai rar. <span class="stage-star wrong">★</span> roșie: greșit recent, apare mai des.</p>
       <h3>le și la</h3>
       <p><span class="art art-le">le</span> e masculin, <span class="art art-la">la</span> e feminin. La cuvintele cu <b>l’</b> culoarea articolului spune genul. Cercul de pe fișă ia aceeași culoare, abia după răspuns.</p>
+      <h3>Numere, ore și prețuri</h3>
+      <p>Asculți și alegi, sau alegi cum se spune numărul scris. Între 70 și 99 numerele se formează prin adunare: 75 e „60 + 15”, 92 e „4 × 20 + 12”. După răspuns vezi textul și regula. Dacă telefonul nu are o voce franceză, vezi numărul scris în litere. Folosim scrierea tradițională, <span lang="fr">soixante et onze</span>. În ortografia din 1990 toate părțile se leagă cu cratimă: <span lang="fr">soixante-et-onze</span>.</p>
       <h3>Verbe</h3>
       <p>Alegi forma corectă pentru persoana cerută, la prezent, imperfect, viitor, passé composé sau plus-que-parfait. Variantele sunt aproape mereu forme ale aceluiași verb. La timpurile compuse alegi și auxiliarul, avoir sau être. La verbele cu être, participiul e la forma de masculin (il est allé, ils sont allés).</p>
       <h3>Antonime și sinonime</h3>
@@ -780,7 +783,7 @@
 <script>
 
 /* Sursa completa e in vocab-data.js (VOCAB_DATA), incarcat separat pentru cache offline curat. */
-const APP_VERSION = 'v48'; // aceeasi versiune ca CACHE_NAME din sw.js
+const APP_VERSION = 'v49'; // aceeasi versiune ca CACHE_NAME din sw.js
 if(typeof VOCAB_DATA === 'undefined'){
   document.getElementById('home').hidden = true; document.getElementById('exScreen').hidden = false; document.body.classList.add('ended');
   document.getElementById('card').innerHTML = '<div class="warning">Vocabularul nu s-a putut încărca. Verifică internetul și reîncarcă pagina; progresul tău e în siguranță.<br><br><button class="restart-btn" id="reloadAppBtn">Reîncarcă</button></div>';
@@ -811,7 +814,7 @@ function showStorageWarning(text){
 }
 document.getElementById('storageWarnClose').addEventListener('click', ()=>{ document.getElementById('storageWarnBanner').style.display = 'none'; });
 document.getElementById('storageWarnBtn').addEventListener('click', ()=> document.getElementById('backupExportBtn').click());
-function loadTrainerData(){ artStats = readStored('boitedefiches_artStats', cleanArtStats, {}); dayLog = readStored('boitedefiches_days', cleanDayLog, {}); }
+function loadTrainerData(){ artStats = readStored('boitedefiches_artStats', cleanArtStats, {}); numStats = readStored('boitedefiches_numStats', cleanArtStats, {}); dayLog = readStored('boitedefiches_days', cleanDayLog, {}); }
 async function loadStats(){ wordStats = readStored('boitedefiches_wordStats', cleanWordStats, {}); }
 async function saveStats(){ writeStored('boitedefiches_wordStats', wordStats); }
 // aplicatia deschisa in doua ferestre: preluam ce a salvat cealalta, ca ultima sa nu o suprascrie
@@ -819,7 +822,7 @@ window.addEventListener('storage', (e)=>{
   if(e.key === 'boitedefiches_wordStats'){ loadStats(); refreshHome(); }
   else if(e.key === 'boitedefiches_mistakeIds'){ loadMistakes(); refreshHome(); }
   else if(e.key === 'boitedefiches_myWords'){ loadMyWords(); updateMyWordsChipLabel(); refreshHome(); }
-  else if(e.key === 'boitedefiches_days' || e.key === 'boitedefiches_artStats') loadTrainerData();
+  else if(e.key === 'boitedefiches_days' || e.key === 'boitedefiches_artStats' || e.key === 'boitedefiches_numStats') loadTrainerData();
   else if(e.key === 'boitedefiches_customList'){ loadCustomList(); refreshHome(); }
 });
 
@@ -2102,6 +2105,7 @@ function startRound(kind, questions){
 }
 function buildRound(kind = 'normal'){
   if(kind === 'art') return startRound(kind, buildArtQuestions());
+  if(kind === 'num') return startRound(kind, buildNumQuestions());
   refreshUnlockedBands();
   const words = wordsFor(kind);
   const small = kind === 'mistakes' || kind === 'mywords';
@@ -2193,7 +2197,7 @@ function renderQuestion(){
   const q = roundQuestions[currentIndex];
   round.answered = false;
   const card = document.getElementById('card');
-  if(q.type === 'art') renderArtQuestion(card, q); else renderChoiceQuestion(card, q);
+  if(q.type === 'art') renderArtQuestion(card, q); else if(q.type === 'num') renderNumQuestion(card, q); else renderChoiceQuestion(card, q);
   document.getElementById('skipBtn').addEventListener('click', ()=>{ round.done.add(q.key); nextQuestion(); });
   document.getElementById('nextBtnBottom').classList.remove('show');
   showRoundProgress();
@@ -2273,6 +2277,7 @@ function nextQuestion(){
 document.getElementById('nextBtnBottom').addEventListener('click', nextQuestion);
 
 function wrongRow(q){
+  if(q.type === 'num') return { main: escapeHtml(q.say), sub: escapeHtml(q.digits || q.correct.value), say: q.say };
   const w = q.word;
   if(q.type === 'art') return { main: artLabel(w) + escapeHtml(w.fr), sub: escapeHtml(w.ro), say: artWord(w) + ' ' + w.fr };
   if(w.level === 'ANTSYN' || w.level === 'VERBS') return { main: q.correct.html, sub: `${q.direction}: ${w.level === 'VERBS' ? q.questionLabel + ' · ' : ''}${escapeHtml(q.prompt.value)}`, say: q.correct.value };
@@ -2303,7 +2308,7 @@ function showEndScreen(){
   if(rows.length) document.getElementById('repeatBtn').addEventListener('click', ()=>{
     const next = r.next || r.kind;
     const words = r.wrong.map(q => q.word);
-    startRound('repeat', r.wrong[0].type ? r.wrong.map(q => ({ ...q })) : questionsFor(words, words, true));
+    startRound('repeat', r.wrong[0].type ? r.wrong.map(q => ({ ...q, ...(q.options && { options: shuffle(q.options.slice()) }) })) : questionsFor(words, words, true));
     round.next = next; // „Rundă nouă” revine la felul de exercitiu de dinainte
   });
 }
@@ -2386,6 +2391,141 @@ function renderArtQuestion(card, q){
     });
   }));
 }
+/* ---------- numere, ore, preturi: dupa auz si in scris ----------
+   Miezul e 70-99. Variantele au mereu aceeasi coada (62, 72, 82, 92), ca sa nu ajunga sa auzi ultima cifra.
+   Scriere: ortografia traditionala (soixante et onze, deux cent un). NEVERIFICAT de un vorbitor nativ.
+   Istoric separat: boitedefiches_numStats, pe numar pentru 60-99 (n75) si pe fel pentru rest. */
+let numStats = {};
+const FR_SMALL = ['zéro','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'];
+const FR_TENS = ['','','vingt','trente','quarante','cinquante','soixante'];
+const FR_MONTHS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const RO_MONTHS = ['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
+function frNumber(n){ // 0-1999
+  if(n >= 1000) return 'mille' + (n % 1000 ? ' ' + frNumber(n % 1000) : '');
+  if(n >= 100){ const h = Math.floor(n / 100), r = n % 100; return (h > 1 ? FR_SMALL[h] + ' ' : '') + 'cent' + (h > 1 && !r ? 's' : '') + (r ? ' ' + frNumber(r) : ''); }
+  if(n < 20) return FR_SMALL[n];
+  if(n === 80) return 'quatre-vingts';
+  if(n > 80) return 'quatre-vingt-' + FR_SMALL[n - 80];
+  const t = n >= 60 ? 6 : Math.floor(n / 10), u = n - t * 10;
+  return FR_TENS[t] + (!u ? '' : u === 1 || u === 11 ? ' et ' + FR_SMALL[u] : '-' + FR_SMALL[u]);
+}
+const frHours = (h)=> h === 0 ? 'zéro heure' : `${frNumber(h).replace(/\bun$/, 'une')} heure${h > 1 ? 's' : ''}`;
+function frTime(h, m){ // ora spusa in vorbire; h = 0 (minuit) - 12 (midi)
+  const name = (x)=> x === 0 ? 'minuit' : x === 12 ? 'midi' : frHours(x), H = name(h), N = name(h === 12 ? 1 : h + 1);
+  return m === 0 ? H : m === 15 ? `${H} et quart` : m === 30 ? `${H} et demi${h === 0 || h === 12 ? '' : 'e'}` : m < 35 ? `${H} ${frNumber(m)}` : m === 45 ? `${N} moins le quart` : `${N} moins ${frNumber(60 - m)}`;
+}
+const rnd = (a, b)=> a + Math.floor(Math.random() * (b - a + 1));
+const pick = (arr)=> arr[rnd(0, arr.length - 1)];
+const tensFamily = (n)=>{ const u = n % 10, f = [60, 70, 80, 90].map(t => t + u); return n < 60 ? f.concat(n) : f; };
+function twoRule(n){
+  if(n < 70) return `60 + ${n - 60}. De la 70 numeri mai departe peste 60: soixante-dix, soixante et onze…`;
+  if(n < 80) return `60 + ${n - 60}${n === 71 ? ', singurul din șir cu „et”' : ''}. În Belgia și în Elveția auzi ${n === 70 ? 'septante' : n === 71 ? 'septante et un' : 'septante-' + FR_SMALL[n - 70]}.`;
+  if(n === 80) return '4 × 20, cu s la sfârșit. Litera s dispare când urmează alt număr: quatre-vingt-deux.';
+  if(n < 90) return `4 × 20 + ${n - 80}, fără s la „vingt”${n === 81 ? ' și fără „et”' : ''}.`;
+  return `4 × 20 + ${n - 80}${n === 91 ? ', fără „et”, altfel decât la 71' : ''}. În Belgia și în Elveția auzi ${n === 90 ? 'nonante' : n === 91 ? 'nonante et un' : 'nonante-' + FR_SMALL[n - 90]}.`;
+}
+function pickTwo(){ // numerele gresite revin mai des, cele stiute mai rar
+  const c = Array.from({ length: 36 }, (_, i)=> i < 6 ? 60 + pick([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) : 64 + i);
+  return c.map((n, i)=>{ const s = numStats['n' + n], w = (i < 6 ? 0.3 : 1) * (!s ? 1 : s.s === 0 ? 5 : s.s === 1 ? 1.5 : 0.6 / s.s); return [Math.pow(Math.random(), 1 / w), n]; }).sort((a, b)=> b[0] - a[0])[0][1];
+}
+const pad2 = (n)=> String(n).padStart(2, '0');
+function numQuestion(kind){
+  let value, say, wrong, label, rule, id = kind, words = false;
+  if(kind === 'doi' || kind === 'scris'){
+    const n = pickTwo(); id = 'n' + n; rule = twoRule(n);
+    if(kind === 'scris'){ words = true; value = frNumber(n); wrong = tensFamily(n).map(frNumber); say = value; label = 'Cum se spune?'; }
+    else { value = String(n); say = frNumber(n); label = 'Ce număr e?'; wrong = tensFamily(n).map(String); }
+    if(words) return numPack({ id, kind, say, label, value, wrong, rule, words, digits: String(n) });
+  } else if(kind === 'sute'){
+    const h = rnd(1, 9), n = h * 100 + pick([0, rnd(1, 59), rnd(60, 99), rnd(60, 99)]), r = n % 100;
+    value = String(n); say = frNumber(n); label = 'Ce număr e?';
+    wrong = r >= 60 ? tensFamily(r).map(x => String(h * 100 + x)) : [n + 100, n > 200 ? n - 100 : n + 200, r > 20 ? n - 10 : n + 20, n + 60].filter(x => x < 1000 && x > 99).map(String);
+    rule = h === 1 ? '„Cent” e singur, fără „un” în față.' : r ? `„Cent” nu are s când urmează alt număr. Cu s numai la sute întregi: ${frNumber(h * 100)}.` : `Sutele întregi au s: ${say}. S dispare când urmează alt număr: ${frNumber(h * 100 + 5)}.`;
+  } else if(kind === 'ora'){
+    const h = pick([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12]), m = pick([0, 15, 30, 30, 45, 45, 5, 10, 20, 35, 40, 50, 55]);
+    const f = (H, M)=>{ const t = (H * 60 + M + 1440) % 1440; return `${Math.floor(t / 60)}:${pad2(t % 60)}`; };
+    value = f(h, m); say = frTime(h, m); label = 'Ce oră e?';
+    wrong = m === 0 ? [f(h + 1, 0), f(h - 1, 0), f(h, 30)] : shuffle([f(h + 1, m), f(h, 60 - m === m ? 0 : 60 - m), f(h + 1, 60 - m), f(h - 1, m)]);
+    rule = m >= 35 ? `„Moins” scade din ora care vine: ${value} = ${say}.` : h === 0 || h === 12 ? '„Midi” e 12 ziua, „minuit” e miezul nopții. Nu se adaugă „heures”.' : m === 30 ? '„Et demie” înseamnă „și jumătate”.' : m === 15 ? '„Et quart” înseamnă „și un sfert”.' : m ? 'Minutele vin direct după „heures”, fără „et”.' : '„Heure” e feminin: une heure, deux heures.';
+  } else if(kind === 'tren'){
+    const h = rnd(13, 23), m = pick([5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]), f = (H, M)=> `${H}:${pad2(M)}`;
+    value = f(h, m); say = `${frHours(h)} ${frNumber(m)}`; label = 'La ce oră pleacă trenul?';
+    wrong = shuffle([f(h === 23 ? 21 : h + 1, m), f(h - 1, m), f(h, m === 30 ? 40 : 60 - m), f(h - 10, m)]);
+    rule = 'La gară și în programe se folosesc 24 de ore, iar minutele se spun ca numere: quatorze heures quinze.';
+  } else if(kind === 'pret'){
+    const f = (e, c)=> `${e},${pad2(c)} €`;
+    let e, c;
+    if(Math.random() < 0.5){ e = rnd(60, 99); c = pick([10, 20, 50]); wrong = tensFamily(e).map(x => f(x, c)); }
+    else { e = rnd(1, 30); c = pick([60, 65, 70, 75, 79, 80, 85, 90, 95, 99]); wrong = tensFamily(c).map(x => f(e, x)); }
+    value = f(e, c); say = `${frNumber(e)} euro${e > 1 ? 's' : ''} ${frNumber(c)}`; label = 'Cât costă?';
+    rule = 'După „euros” vin direct cenții, fără alt cuvânt: trois euros cinquante = 3,50 €.';
+  } else if(kind === 'an'){
+    const y = rnd(1960, 1999);
+    value = String(y); say = frNumber(y); label = 'Ce an e?'; wrong = tensFamily(y - 1900).map(x => String(1900 + x));
+    rule = `Mille neuf cent, apoi numărul: ${frNumber(y - 1900)}. „Cent” nu are s aici.`;
+  } else if(kind === 'data'){
+    const d = pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 20, 21, 24, 25, 28]), mo = rnd(0, 11), f = (D, M)=> `${D} ${RO_MONTHS[(M + 12) % 12]}`;
+    const near = { 5: 6, 6: 5, 2: 4, 4: 2 }[mo], mo2 = near === undefined ? mo + 1 : near, d2 = d < 10 ? d + 10 : d - 10 || 20; // juin / juillet, mars / mai
+    value = f(d, mo); say = `le ${d === 1 ? 'premier' : frNumber(d)} ${FR_MONTHS[mo]}`; label = 'Ce dată e?';
+    wrong = [f(d2, mo), f(d, mo2), f(d2, mo2)];
+    rule = 'Numai ziua întâi e altfel: le premier mai. Celelalte sunt numere simple: le deux mai.';
+  } else { // numai ultimele sase cifre, ca sa nu formam numarul unui om real
+    const a = rnd(60, 99), b = pick([5, 12, 17, 24, 33, 41, 58]), c = rnd(70, 99), f = (x, z)=> `… ${x} ${pad2(b)} ${z}`;
+    const oa = tensFamily(a).filter(x => x !== a), oc = tensFamily(c).filter(x => x !== c);
+    value = f(a, c); say = [a, b, c].map(x => (x < 10 ? 'zéro ' : '') + frNumber(x)).join(', '); label = 'Cum se termină numărul de telefon?';
+    wrong = shuffle([f(pick(oa), c), f(a, pick(oc)), f(pick(oa), pick(oc))]);
+    rule = 'În Franța, numărul de telefon se spune pe perechi: 06 75 = zéro six, soixante-quinze.';
+  }
+  return numPack({ id, kind, say, label, value, wrong, rule, words });
+}
+function numPack(o){
+  const opts = [...new Set(o.wrong)].filter(x => x !== o.value).slice(0, 3);
+  return { type: 'num', id: o.id, kind: o.kind, say: o.say, label: o.label, rule: o.rule, words: o.words, digits: o.digits, correct: { value: o.value }, options: shuffle([o.value, ...opts]) };
+}
+function buildNumQuestions(){
+  const seen = new Set();
+  return shuffle(['doi','doi','doi','doi','scris','scris','sute','ora','ora','ora','tren','pret','pret', pick(['an','data']), 'tel'])
+    .map(k =>{ let q; do{ q = numQuestion(k); } while(seen.has(q.say) || q.options.length < 4); seen.add(q.say); return q; });
+}
+function speakSlow(text){ const rate = speechRate; speechRate = Math.max(0.5, rate * 0.65); try{ speakFrench(text); }finally{ speechRate = rate; } }
+function renderNumQuestion(card, q){
+  const listen = !q.digits && availableVoices.length > 0; // fara voce franceza, exercitiul ramane util cu textul scris
+  const at = (id)=> document.getElementById(id);
+  card.innerHTML = `
+    <div class="fisa fit"><div class="deco"></div>
+      ${tagRow(q, `<span>${q.label}</span>`)}
+      <div class="prompt-area">
+        ${listen ? `<button class="listen" id="listenBtn" aria-label="Ascultă din nou">${icon('snd')}</button>
+          <div class="listen-links"><button class="link-btn" id="slowBtn">Mai rar</button><button class="link-btn" id="showTextBtn">Arată textul</button></div>` : ''}
+        ${q.digits ? `<div class="prompt-row"><div class="prompt-word">${q.digits}</div><span class="opt-icons" id="numIcons"><button class="speak-btn" aria-label="Ascultă">${icon('snd')}</button></span></div>` : ''}
+        <div class="num-text" id="numText" lang="fr">${listen || q.digits ? '' : escapeHtml(q.say)}</div>
+      </div>
+      <div class="rule" id="numRule" aria-live="polite"></div>
+    </div>
+    <div class="${q.words ? 'options' : 'num-opts' + (q.kind === 'tel' ? ' wide' : '')}">${q.options.map(o => `<button class="opt" data-value="${encodeURIComponent(o)}"><span${q.words ? ' lang="fr"' : ''}>${escapeHtml(o)}</span>${MARKS}</button>`).join('')}</div>`;
+  if(q.digits) card.querySelector('#numIcons button').addEventListener('click', ()=> speakFrench(q.say));
+  if(listen){
+    at('listenBtn').addEventListener('click', ()=> speakFrench(q.say));
+    at('slowBtn').addEventListener('click', ()=> speakSlow(q.say));
+    at('showTextBtn').addEventListener('click', ()=>{ at('numText').textContent = q.say; at('showTextBtn').hidden = true; });
+    setTimeout(()=>{ if(roundQuestions[currentIndex] === q && !round.answered && !exScreen.hidden) speakFrench(q.say); }, 250);
+  }
+  card.querySelectorAll('.opt').forEach(b => b.addEventListener('click', ()=>{
+    if(round.answered) return;
+    const ok = decodeURIComponent(b.dataset.value) === q.correct.value;
+    card.querySelectorAll('.opt').forEach(x =>{ x.setAttribute('aria-disabled', 'true'); if(decodeURIComponent(x.dataset.value) === q.correct.value) x.classList.add('correct'); });
+    if(!ok) b.classList.add('wrong');
+    if(q.digits) at('numIcons').classList.add('show'); else at('numText').textContent = q.say;
+    if(listen) at('showTextBtn').hidden = true;
+    at('numRule').textContent = q.rule;
+    finishAnswer(q, ok, ()=>{
+      const s = numStats[q.id] || (numStats[q.id] = { a:0, c:0, s:0, t:0 });
+      s.a++; s.t = Date.now(); if(ok){ s.c++; s.s++; } else s.s = 0;
+      writeStored('boitedefiches_numStats', numStats);
+      noteAnswer();
+    });
+  }));
+}
 const TAB_TITLES = { azi: 'Azi', cuvinte: 'Cuvinte', vorbeste: 'Vorbește', progres: 'Progres' };
 let currentTab = 'azi';
 const exScreen = document.getElementById('exScreen'), homeScreen = document.getElementById('home'), homeHead = document.querySelector('.home-head');
@@ -2419,7 +2559,7 @@ function closeExercise(){
   refreshInstallUI();
 }
 document.getElementById('exCloseBtn').addEventListener('click', closeExercise);
-[['goBtn','normal'],['mistakesBtn','mistakes'],['artBtn','art'],['verbBtn','verbe'],['antsynBtn','antsin']]
+[['goBtn','normal'],['mistakesBtn','mistakes'],['artBtn','art'],['numBtn','num'],['verbBtn','verbe'],['antsynBtn','antsin']]
   .forEach(([id, kind]) => document.getElementById(id).addEventListener('click', ()=> openExercise(kind)));
 document.querySelectorAll('[data-first]').forEach(b => b.addEventListener('click', ()=>{ setLevels(b.dataset.first.split(',')); openExercise('normal'); }));
 // nivelurile, directia sau ordinea s-au schimbat: runda inceputa nu mai corespunde
