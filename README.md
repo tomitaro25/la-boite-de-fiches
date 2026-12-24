@@ -15,6 +15,7 @@ Două pagini, fără framework, fără build/bundler, fără dependențe npm la 
 - `style.css` — stilul comun
 - `vocab-data.js` — `const VOCAB_DATA = [...]`, array de rânduri `[id, francez, română, articol('le'|'la'|''), nivel, categorie(nefolosit)]`
 - `phrases-data.js` — expresii pe situații pentru `index.html`
+- `france-data.js` — peisajele zilei și faptele „Știai că…” pentru `index.html`
 - `manifest.json` — config PWA (nume, iconițe `any`+`maskable`, `display:standalone`)
 - `sw.js` — service worker: fiecare versiune își salvează propria copie completă (`boite-de-fiches-vNN`), care nu se mai schimbă; pagina și vocabularul rămân mereu din aceeași versiune. Șterge numai cache-urile cu prefixul propriu (pe domeniu stau și alte aplicații). La fiecare livrare se schimbă **împreună** `CACHE_NAME` (`sw.js`) și `APP_VERSION` (`index.html` și `roumain.js`); un test verifică
 - `lib/xlsx.full.min.js` — SheetJS 0.20.3 (copia npm `@e965/xlsx`), încărcat doar la importul Excel; SHA-256 `cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41`
@@ -84,6 +85,12 @@ Fără server necesar — deschide `index.html` direct în browser (unele funcț
 Fișierele modificate se încarcă direct în acest repository (Add file → Upload files → Commit); GitHub Pages redeploy-ează automat în 1-2 minute. `CACHE_NAME` din `sw.js` se incrementează la fiecare livrare, ca service worker-ul să invalideze cache-ul vechi pe dispozitivele cu aplicația deja instalată.
 
 ## Changelog
+
+**v51** — peisajul zilei și „Știai că…”.
+- **Opt peisaje** pe Azi, câte unul pe zi: Mont-Saint-Michel, Paris, Provence, Pont du Gard, Chambord, Alpii, un far în Bretania, un orășel. Desenate ca SVG în `france-data.js`, cu variantă de noapte, fără fișiere sau drepturi externe.
+- **„Știai că…”**: 36 de fapte despre Franța și despre cuvinte franceze, fiecare cu link la sursă și un cuvânt de ascultat. „Alt fapt” și „Toate” le arată pe celelalte.
+- **Setări → Aspect**: peisajul și faptele se pot ascunde (`boitedefiches_scene`, inclus în backup).
+- Fiecare fapt a fost comparat cu pagina citată. Cuvintele franceze și traducerile lor nu sunt verificate de un vorbitor nativ.
 
 **v50** — expresii pe situații.
 - **„Expresii pe situații”** pe Azi: 156 de expresii în 13 situații (salut, când nu înțelegi, restaurant, cumpărături, drum, locuință, medic, telefon, muncă, școală, acte, urgențe, prieteni). Fiecare are „spui tu” sau „auzi”, tu / vous unde contează și o notă scurtă.

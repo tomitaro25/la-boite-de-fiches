@@ -18,7 +18,7 @@
   --le:#1D66B0; --la:#B4246B; --pasted:#1a2b6d; --ink-pressed:#2A4A66;
   --opt-correct-bg:#DDF0DC; --opt-wrong-bg:#FADDD3;
   --r:18px; --shadow:none; --shadow-s:none;
-  --s-sky:#F7B267; --s-sky2:#FFE3B0; --s-sun:#FFF6DC; --s-far:#EFA07A; --s-a:#F3D9A8; --s-b:#A85A48; --s-c:#17324A; --s-d:#0F2436; --s-g:#2F7F79; --s-g2:#1C5E63; --s-w:#2E8C9A; --s-win:#17324A;
+  --s-sky:#F7B267; --s-sky2:#FFE3B0; --s-sun:#FFF6DC; --s-far:#EFA07A; --s-a:#F3D9A8; --s-b:#A85A48; --s-c:#17324A; --s-d:#0F2436; --s-g:#2F7F79; --s-g2:#1C5E63; --s-w:#2E8C9A; --s-win:#17324A; --s-lav:#7B5EA7;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -29,7 +29,7 @@ html[data-theme="dark"]{ /* html[...]: butonul de temă are și el data-theme="d
   --red:#FF9C8C; --green:#7FD3A0; --gold:#F5B94E; --gold-text:#F5B94E; --on-ink:#10243A;
   --le:#8CC2F7; --la:#F793C2; --pasted:#A9BDFF; --ink-pressed:#E0D2BC;
   --opt-correct-bg:#1A4639; --opt-wrong-bg:#54303A;
-  --s-sky:#1B2B57; --s-sky2:#5B4A86; --s-sun:#FBE7B2; --s-far:#3D3B74; --s-a:#A98C86; --s-b:#5B4562; --s-c:#0D1B30; --s-d:#081323; --s-g:#1B4A5A; --s-g2:#123644; --s-w:#1D4E70; --s-win:#FFCF6B;
+  --s-sky:#1B2B57; --s-sky2:#5B4A86; --s-sun:#FBE7B2; --s-far:#3D3B74; --s-a:#A98C86; --s-b:#5B4562; --s-c:#0D1B30; --s-d:#081323; --s-g:#1B4A5A; --s-g2:#123644; --s-w:#1D4E70; --s-win:#FFCF6B; --s-lav:#4B3F86;
 }
 *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 [hidden]{ display:none !important; }
@@ -67,16 +67,18 @@ button, .chip, summary{ cursor:pointer; }
   #home > .home-head{ grid-area:1 / 2; } .tab{ grid-area:2 / 2; } #home.on-azi .tab{ grid-row:1 / 3; }
 }
 
-/* ---------- peisajul de pe Azi: Mont-Saint-Michel, desenat pentru aplicatie ----------
+/* ---------- peisajul de pe Azi, desenat pentru aplicatie (france-data.js, roumain.js) ----------
    Ziua si noaptea sunt acelasi desen, cu alte culori. */
 .hero{ position:relative; overflow:hidden; }
 .hero > svg{ display:block; width:100%; height:clamp(230px,37vh,360px); }
-@media (max-height:520px){ .hero > svg{ height:150px; } }
+.hero{ min-height:clamp(230px,37vh,360px); } .hero.simple{ min-height:0; } /* loc pastrat pana se deseneaza */
+@media (max-height:520px){ .hero > svg{ height:150px; } .hero:not(.simple){ min-height:150px; } }
 .hero .home-head{ position:absolute; left:0; right:0; top:0; }
 .hero .home-head h1{ font-size:38px; line-height:1.1; letter-spacing:-.01em; }
 .hero .icon-btn{ background:#fff; color:#17324A; }
-.hero + .tab-in{ padding-top:0; } .hero + .tab-in .go{ margin-top:-34px; position:relative; } .hero + .tab-in #firstPick{ padding-top:16px; }
-.s-sun{ fill:var(--s-sun); } .s-far{ fill:var(--s-far); } .s-a{ fill:var(--s-a); } .s-b{ fill:var(--s-b); } .s-c{ fill:var(--s-c); } .s-d{ fill:var(--s-d); } .s-g{ fill:var(--s-g); } .s-g2{ fill:var(--s-g2); } .s-win{ fill:var(--s-win); }
+.hero.simple .home-head{ position:static; } .hero.simple .icon-btn{ background:var(--paper-dark); color:var(--ink); }
+.hero + .tab-in{ padding-top:0; } .hero + .tab-in .go{ margin-top:-34px; position:relative; } .hero.simple + .tab-in .go{ margin-top:0; } .hero + .tab-in #firstPick{ padding-top:16px; }
+.s-sun{ fill:var(--s-sun); } .s-far{ fill:var(--s-far); } .s-a{ fill:var(--s-a); } .s-b{ fill:var(--s-b); } .s-c{ fill:var(--s-c); } .s-d{ fill:var(--s-d); } .s-g{ fill:var(--s-g); } .s-g2{ fill:var(--s-g2); } .s-win{ fill:var(--s-win); } .s-lav{ fill:var(--s-lav); }
 
 /* ---------- Azi ---------- */
 .go{ border:0; border-radius:22px; background:var(--go); color:var(--on-go); min-height:108px; width:100%; padding:18px 20px;
@@ -244,3 +246,10 @@ input.btn-block, textarea.btn-block{ font-weight:400; display:block; }
 .ph > div > b{ display:block; font:600 1.12rem/1.35 var(--font-display); } .ph > div > span{ display:block; line-height:1.4; } .ph > div > small{ display:block; color:var(--ink-soft); font-size:0.875rem; line-height:1.4; margin-top:3px; }
 .ph > div > .who{ color:var(--ink-soft); font-size:0.875rem; }
 .phrase-list{ display:grid; gap:10px; margin-top:12px; grid-template-columns:minmax(0,1fr); } .phrase-list .panel{ margin:0; padding-top:2px; padding-bottom:2px; }
+
+/* ---------- „Știai că…” (ambele pagini) ---------- */
+.fact{ background:var(--paper-dark); border-radius:var(--r); padding:14px 16px; font-size:1rem; line-height:1.5; } .fact h2{ font:700 1.15rem/1.3 var(--font-display); margin:0 0 4px; } .fact p{ margin:0 0 6px; } .fact a{ color:inherit; font-size:0.9rem; display:inline-flex; align-items:center; min-height:44px; }
+.fact-word{ display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:52px; padding:8px 12px; border:1px solid var(--line); border-radius:14px; background:var(--card-bg); color:var(--ink); text-align:left; font:600 1.05rem/1.3 var(--font-display); }
+.fact-word > span{ min-width:0; } .fact-word small{ display:block; font:400 0.9rem/1.35 var(--font-ui); color:var(--ink-soft); }
+.fact-foot{ display:flex; flex-wrap:wrap; align-items:center; gap:0 16px; } .fact-foot a{ margin-right:auto; overflow-wrap:anywhere; } .fact-foot button{ min-height:44px; padding:0 4px; border:0; background:none; color:var(--ink); font:600 0.95rem var(--font-ui); text-decoration:underline; text-underline-offset:3px; }
+.fact-scene{ display:block; color:var(--ink-soft); font-size:0.875rem; }
