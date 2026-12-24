@@ -84,6 +84,10 @@ Fișierele modificate se încarcă direct în acest repository (Add file → Upl
 
 ## Changelog
 
+**v48** — faptele „Le savais-tu ?” verificate la sursă.
+- **Corectate patru texte**: Moș Nicolae, Dragobete, Transfăgărășan (aveau detalii care nu apar în sursă) și Delta Dunării (sursele se contrazic dacă e cea mai mare din Europa, deci „una dintre cele mai mari”).
+- **Surse citite direct**: 11 din 21. Pentru celelalte 10, site-ul refuză accesul automat sau e închis temporar: 9 sunt confirmate numai din rezultatele căutării, iar pentru regula articolului („lup”, „lupul”) sursa nu a putut fi deschisă.
+
 **v47** — „J'apprends le roumain”, pentru partenerii francofoni ai românilor.
 - **Pagină nouă, în franceză**: planul zilei, 644 de cuvinte pe 12 teme, 155 de expresii pe 10 situații (cu „tu dis / tu entends” și tu / vous), căutare, progres, un fapt și un peisaj pe zi.
 - **Exerciții**: articolul la sfârșit, *un / o / două* (cele trei genuri), plural, verbe la prezent și cu *să*, numere, prețuri cu *de* și ore, citirea sunetelor, ascultare, prieteni falși, tu sau *dumneavoastră*. După răspuns apare regula, pe scurt.
