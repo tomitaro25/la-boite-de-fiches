@@ -37,238 +37,7 @@
 <meta name="twitter:title" content="La Boîte de Fiches — franceză ⇄ română">
 <meta name="twitter:description" content="Flashcards gratuite pentru vocabular francez–român, de la A1 la C2.">
 <meta name="twitter:image" content="https://tomitaro25.github.io/la-boite-de-fiches/og-image.png">
-<style>
-  /* Fonturi gazduite local (folderul fonts/), latin + latin-ext. Daca lipsesc, textul cade pe
-     fonturile de rezerva, nu se strica. Jost: titluri si cuvinte; Figtree: restul textului. */
-  @font-face{ font-family:'Jost'; font-style:normal; font-weight:100 900; font-display:swap;
-    src:url('fonts/jost-latin-ext-wght-normal.woff2') format('woff2'); unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
-  @font-face{ font-family:'Jost'; font-style:normal; font-weight:100 900; font-display:swap;
-    src:url('fonts/jost-latin-wght-normal.woff2') format('woff2'); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-  @font-face{ font-family:'Figtree'; font-style:normal; font-weight:300 900; font-display:swap;
-    src:url('fonts/figtree-latin-ext-wght-normal.woff2') format('woff2'); unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
-  @font-face{ font-family:'Figtree'; font-style:normal; font-weight:300 900; font-display:swap;
-    src:url('fonts/figtree-latin-wght-normal.woff2') format('woff2'); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-  /* „Afișul”: afis de calatorie, plaje mari de culoare. --le / --la sunt rezervate genului. */
-  :root{
-    --font-text:'Figtree', system-ui, sans-serif; --font-ui:'Figtree', system-ui, sans-serif; --font-display:'Jost', 'Figtree', system-ui, sans-serif;
-    --paper:#FFF4E3; --paper-dark:#FBE3C4; --card-bg:#FFFDF8; --ink:#17324A; --ink-soft:#56677A; --line:#EBD5B6; --edge:#8A8377;
-    --go:#C8432B; --go-pressed:#A93622; --on-go:#FFFFFF;
-    --red:#A92F22; --green:#1F7247; --gold:#D98A12; --gold-text:#8A5606; --on-ink:#FFFFFF;
-    --le:#1D66B0; --la:#B4246B; --pasted:#1a2b6d; --ink-pressed:#2A4A66;
-    --opt-correct-bg:#DDF0DC; --opt-wrong-bg:#FADDD3;
-    --r:18px; --shadow:none; --shadow-s:none;
-    --s-sky:#F7B267; --s-sky2:#FFE3B0; --s-sun:#FFF6DC; --s-far:#EFA07A; --s-a:#F3D9A8; --s-b:#A85A48; --s-c:#17324A; --s-d:#0F2436; --s-g:#2F7F79; --s-g2:#1C5E63; --s-w:#2E8C9A; --s-win:#17324A;
-    --safe-top: env(safe-area-inset-top, 0px);
-    --safe-bottom: env(safe-area-inset-bottom, 0px);
-  }
-  /* Tema inchisa: acelasi afis, noaptea; culorile cu sens sunt mai luminoase, ca sa treaca de 4,5:1 */
-  html[data-theme="dark"]{ /* html[...]: butonul de temă are și el data-theme="dark" */
-    --paper:#10243A; --paper-dark:#254562; --card-bg:#19334E; --ink:#FFF1DC; --ink-soft:#B3C2D0; --line:#335573; --edge:#7F97AC;
-    --go:#F0785A; --go-pressed:#FF9074; --on-go:#1C1512;
-    --red:#FF9C8C; --green:#7FD3A0; --gold:#F5B94E; --gold-text:#F5B94E; --on-ink:#10243A;
-    --le:#8CC2F7; --la:#F793C2; --pasted:#A9BDFF; --ink-pressed:#E0D2BC;
-    --opt-correct-bg:#1A4639; --opt-wrong-bg:#54303A;
-    --s-sky:#1B2B57; --s-sky2:#5B4A86; --s-sun:#FBE7B2; --s-far:#3D3B74; --s-a:#A98C86; --s-b:#5B4562; --s-c:#0D1B30; --s-d:#081323; --s-g:#1B4A5A; --s-g2:#123644; --s-w:#1D4E70; --s-win:#FFCF6B;
-  }
-  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  [hidden]{ display:none !important; }
-  html{ font-size:16px; }
-  html, body{ height:100%; overscroll-behavior-y:contain; }
-  body{ margin:0; height:100dvh; background:var(--paper); color:var(--ink); font-family:var(--font-ui);
-    display:flex; flex-direction:column; padding-top:var(--safe-top); overflow:hidden; }
-  button, select, input, textarea{ color:inherit; font-family:inherit; }
-  button, .chip, summary{ cursor:pointer; }
-  .i{ width:22px; height:22px; flex-shrink:0; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-  .art{ font-weight:600; }
-  .art-le{ color:var(--le); } .art-la{ color:var(--la); }
-
-  /* ---------- ecrane, antet, file ----------
-     Antetul si filele au marime fixa: „Aa” mareste doar continutul de citit. */
-  .screen{ flex:1; min-height:0; display:flex; flex-direction:column; width:100%; }
-  .home-head, .ex-head, .sheet-header-sticky{ flex-shrink:0; display:flex; align-items:center; gap:8px; font-size:16px;
-    width:100%; max-width:760px; margin:0 auto; padding:12px 16px 8px; }
-  .home-head h1{ flex:1; min-width:0; margin:0; font:700 30px/1.2 var(--font-display); }
-  .icon-btn, .sheet-back-btn-icon{ width:44px; height:44px; flex-shrink:0; display:grid; place-items:center; padding:0;
-    border:0; border-radius:var(--r); background:var(--paper-dark); color:var(--ink); font:700 16px var(--font-ui); }
-  .icon-btn:active, .sheet-back-btn-icon:active{ background:var(--line); }
-  .tab{ flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; }
-  .tab-in{ width:100%; max-width:760px; margin:0 auto; padding:6px 16px 24px; display:flex; flex-direction:column; gap:10px; }
-  .tabbar{ flex-shrink:0; display:grid; grid-template-columns:repeat(4,1fr); background:var(--card-bg);
-    border-top:1px solid var(--line); padding:4px 6px calc(6px + var(--safe-bottom)); }
-  .tabbar button{ border:0; background:none; border-radius:var(--r); color:var(--ink-soft); min-height:52px; padding:4px 0;
-    display:grid; justify-items:center; align-content:center; gap:2px; font:500 13px var(--font-ui); }
-  .tabbar [aria-current]{ color:var(--ink); font-weight:700; }
-  .tabbar [aria-current] .i{ stroke-width:2.6; }
-  @media (min-width:900px){
-    #home{ display:grid; grid-template:auto minmax(0,1fr) / 140px minmax(0,1fr); }
-    .tabbar{ grid-area:1 / 1 / 3 / 2; grid-template-columns:1fr; align-content:start; gap:6px; border:0; border-right:1px solid var(--line); padding:18px 10px; }
-    .tabbar button{ min-height:68px; } .tabbar [aria-current]{ background:var(--paper-dark); }
-    #home > .home-head{ grid-area:1 / 2; } .tab{ grid-area:2 / 2; } #home.on-azi .tab{ grid-row:1 / 3; }
-  }
-
-  /* ---------- peisajul de pe Azi: Mont-Saint-Michel, desenat pentru aplicatie ----------
-     Ziua si noaptea sunt acelasi desen, cu alte culori. */
-  .hero{ position:relative; overflow:hidden; }
-  .hero > svg{ display:block; width:100%; height:clamp(230px,37vh,360px); }
-  @media (max-height:520px){ .hero > svg{ height:150px; } }
-  .hero .home-head{ position:absolute; left:0; right:0; top:0; }
-  .hero .home-head h1{ font-size:38px; line-height:1.1; letter-spacing:-.01em; }
-  .hero .icon-btn{ background:#fff; color:#17324A; }
-  .hero + .tab-in{ padding-top:0; } .hero + .tab-in .go{ margin-top:-34px; position:relative; } .hero + .tab-in #firstPick{ padding-top:16px; }
-  .s-sun{ fill:var(--s-sun); } .s-far{ fill:var(--s-far); } .s-a{ fill:var(--s-a); } .s-b{ fill:var(--s-b); } .s-c{ fill:var(--s-c); } .s-d{ fill:var(--s-d); } .s-g{ fill:var(--s-g); } .s-g2{ fill:var(--s-g2); } .s-win{ fill:var(--s-win); }
-
-  /* ---------- Azi ---------- */
-  .go{ border:0; border-radius:22px; background:var(--go); color:var(--on-go); min-height:108px; width:100%; padding:18px 20px;
-    text-align:left; display:grid; align-content:center; gap:4px; font:700 1.7rem/1.15 var(--font-display); }
-  .go small{ font:500 0.97rem/1.35 var(--font-ui); }
-  .go:active, .next-btn:active, .restart-btn:active{ background:var(--go-pressed); }
-  .row{ display:flex; align-items:center; gap:12px; width:100%; min-height:56px; padding:10px 16px; text-align:left; font:600 1rem/1.35 var(--font-ui);
-    background:var(--card-bg); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow-s); color:var(--ink); }
-  .row > span:first-of-type{ flex:1; min-width:0; } .row small{ display:block; color:var(--ink-soft); font-size:0.875rem; font-weight:400; }
-  .row strong{ font-family:var(--font-display); font-size:1.5rem; font-variant-numeric:tabular-nums; } .row > .i{ color:var(--ink-soft); }
-  button.row:active, .btn-block:active, .opt:active:not([aria-disabled]){ background:var(--paper-dark); }
-  button:disabled{ cursor:default; }
-  .grid2{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); gap:10px; }
-  @media (max-width:520px){ .grid2 > .row:last-child:nth-child(odd){ grid-column:1 / -1; } }
-  .word-list-row{ border-color:var(--line); }
-  .lab, .sheet-label{ font:500 0.9rem/1.4 var(--font-ui); color:var(--ink-soft); }
-  .lab{ margin-top:8px; } .sheet-label{ margin-bottom:8px; }
-  .first-pick{ display:grid; gap:10px; } .first-pick h2{ font:700 1.5rem/1.2 var(--font-display); margin:0; } .first-pick p{ margin:0 0 4px; color:var(--ink-soft); }
-
-  /* ---------- Progres ---------- */
-  #planBox:not([hidden]){ display:grid; gap:10px; } .plan-note{ margin:0 2px; font-size:0.94rem; line-height:1.4; color:var(--ink-soft); } .plan-note:empty{ display:none; }
-  .nums{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
-  .nums div{ background:var(--card-bg); border:1px solid var(--line); border-radius:var(--r); padding:12px; font-size:0.875rem; line-height:1.3; color:var(--ink-soft); }
-  .nums b{ display:block; font-size:1.7rem; line-height:1.15; color:var(--ink); font-variant-numeric:tabular-nums; }
-  .week{ display:grid; grid-template-columns:repeat(7,1fr); gap:8px; background:var(--card-bg); border:1px solid var(--line); border-radius:var(--r); padding:14px 12px 10px; }
-  .week div{ display:grid; grid-template-rows:18px 84px auto; justify-items:center; font-size:13px; color:var(--ink-soft); font-variant-numeric:tabular-nums; }
-  .week i{ align-self:end; width:100%; max-width:44px; background:var(--gold); border-radius:5px 5px 0 0; }
-  .lvl{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; padding:10px 0; border-bottom:1px solid var(--line); font-size:0.95rem; }
-  .lvl:last-child{ border:0; } .lvl small{ color:var(--ink-soft); font-size:0.875rem; }
-  .lvl .bar{ flex:1 0 100%; }
-  .bar{ height:7px; border-radius:9px; background:var(--line); overflow:hidden; } .bar i{ display:block; height:100%; border-radius:9px; background:var(--gold); }
-  .panel{ background:var(--card-bg); border:1px solid var(--line); border-radius:var(--r); padding:4px 16px; }
-
-  /* ---------- bannere ---------- */
-  .install-banner{ display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:8px; margin:8px auto 0; padding:10px 8px 10px 14px; width:calc(100% - 32px); max-width:728px;
-    background:var(--paper-dark); border-radius:var(--r); flex-shrink:0; }
-  .install-banner span{ flex:1 1 9rem; font-size:0.875rem; line-height:1.35; }
-  .install-banner-btn{ font:600 0.875rem var(--font-ui); background:var(--ink); color:var(--on-ink); border:0; border-radius:10px; padding:0 14px; min-height:44px; flex-shrink:0; }
-  .install-banner-close{ background:none; border:0; width:44px; height:44px; font-size:1rem; flex-shrink:0; }
-  body.in-ex #installBanner, body.in-ex #backupReminderBanner, body.in-ex #updateBanner{ display:none !important; }
-
-  /* ---------- exercitiul ---------- */
-  .ex-head .progress-track{ flex:1; } #exCount{ font:600 14px var(--font-ui); color:var(--ink-soft); min-width:44px; text-align:center; font-variant-numeric:tabular-nums; }
-  .progress-track{ height:7px; background:var(--line); border-radius:9px; overflow:hidden; }
-  .progress-fill{ height:100%; background:var(--gold); border-radius:9px; width:0%; transition:width 0.18s ease; }
-  .main{ flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; }
-  .play{ min-height:100%; width:100%; max-width:640px; margin:0 auto; padding:8px 16px 12px; display:flex; flex-direction:column; gap:12px; outline:none; }
-  .fisa{ position:relative; overflow:hidden; flex:1 0 auto; min-height:180px; max-height:max(380px, 24rem); display:flex; flex-direction:column; background:var(--paper-dark); border-radius:22px; padding:12px 20px 20px; }
-  .fisa > *{ position:relative; }
-  /* cercul afisului; dupa raspuns ia culoarea genului (si la cuvintele cu l', unde articolul nu il arata) */
-  .fisa > .deco{ position:absolute; right:-50px; top:-60px; width:190px; height:190px; border-radius:50%; background:var(--gold); opacity:.3; transition:background .18s ease; }
-  .fisa.g-le > .deco{ background:var(--le); } .fisa.g-la > .deco{ background:var(--la); }
-  .fisa .tag-row, .fisa .prompt-label, .fisa .skip-btn, .fisa .score-sub{ color:var(--ink); } .fisa .speak-btn{ background:var(--card-bg); }
-  .play.fresh .fisa{ animation:fisa-in .18s ease-out; }
-  @keyframes fisa-in{ from{ transform:translateX(26px); opacity:.3; } }
-  .tag-row{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; font-size:0.875rem; color:var(--ink-soft); min-height:44px; }
-  .tag-row > *:nth-last-child(1){ margin-left:auto; }
-  .retry-tag{ font-weight:700; }
-  .skip-btn{ background:none; border:0; color:var(--ink-soft); font:600 0.9rem var(--font-ui); min-height:44px; padding:0 4px 0 14px; }
-  .stage-star{ font-size:0.8rem; letter-spacing:1px; cursor:help; } .stage-star.gold{ color:var(--gold-text); } .stage-star.green{ color:var(--green); } .stage-star.wrong{ color:var(--red); }
-  .prompt-area{ flex:1; display:flex; flex-direction:column; justify-content:center; gap:6px; padding:6px 0; }
-  .prompt-label{ font-size:0.95rem; color:var(--ink-soft); } .verb-person{ font:700 1.15rem var(--font-display); color:var(--ink); }
-  .prompt-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-  .prompt-word{ font:700 clamp(1.9rem, 10vw, 3rem)/1.15 var(--font-display); letter-spacing:-.01em; min-width:0; max-width:100%; overflow-wrap:break-word; hyphens:auto; }
-  .prompt-word.long{ font-size:clamp(1.35rem, 6vw, 1.8rem); }
-  .speak-btn{ flex-shrink:0; width:44px; height:44px; border-radius:50%; border:0; background:var(--paper-dark); display:grid; place-items:center; color:var(--ink); }
-  .speak-btn.inline{ width:44px; height:44px; background:none; } .speak-btn.inline .i{ width:20px; height:20px; }
-  .options{ display:flex; flex-direction:column; gap:10px; }
-  .opt, .pm-left-box, .pm-right-box{ text-align:left; font:500 1.2rem/1.3 var(--font-display); background:var(--card-bg); color:var(--ink); border:1px solid var(--line);
-    border-radius:var(--r); padding:8px 16px; min-height:56px; width:100%; display:flex; gap:10px; align-items:center; box-shadow:var(--shadow-s); overflow-wrap:break-word; }
-  .opt > span:first-child{ min-width:0; flex:1; hyphens:auto; hyphenate-limit-chars:10 4 4; }
-  .art-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .art-btn{ border:0; border-radius:var(--r); min-height:92px; padding:10px; color:#fff; font:700 1.9rem/1.15 var(--font-text); background:#1D66B0; } .art-btn.la{ background:#B4246B; }
-  .art-btn small{ display:block; font:500 0.94rem/1.35 var(--font-ui); }
-  .art-btn[aria-disabled]{ cursor:default; } .art-btn.off{ opacity:.3; } .art-btn.picked{ opacity:.65; outline:3px solid var(--red); outline-offset:3px; }
-  .rule{ position:relative; min-height:3em; font-size:1rem; line-height:1.5; }
-  .opt.has-icons{ padding-right:4px; }
-  /* locul iconitelor e rezervat de la inceput, ca variantele sa nu sara dupa raspuns */
-  .opt-icons{ display:flex; flex-shrink:0; visibility:hidden; } .opt-icons.show{ visibility:visible; }
-  .opt .mark{ display:none; flex-shrink:0; }
-  .opt.correct{ background:var(--opt-correct-bg); border-color:var(--green); } .opt.wrong{ background:var(--opt-wrong-bg); border-color:var(--red); }
-  .opt.correct .mark-ok, .opt.wrong .mark-no{ display:block; } .opt.correct .mark{ color:var(--green); } .opt.wrong .mark{ color:var(--red); }
-  .stamp{ display:none; align-items:center; gap:6px; font:700 0.95rem var(--font-ui); } .stamp .i{ width:20px; height:20px; }
-  .stamp.show{ display:inline-flex; } .stamp.ok{ color:var(--green); } .stamp.no{ color:var(--red); }
-  .warning{ color:var(--red); text-align:center; margin:auto; padding:0 10px; }
-  .bottombar{ flex-shrink:0; width:100%; max-width:640px; margin:0 auto; padding:0 16px calc(12px + var(--safe-bottom)); }
-  .next-btn, .restart-btn{ width:100%; font:700 1.05rem var(--font-ui); background:var(--go); color:var(--on-go); border:0; border-radius:var(--r); padding:12px 18px; min-height:56px; }
-  .next-btn{ visibility:hidden; } .next-btn.show{ visibility:visible; }
-  body.ended .bottombar{ display:none; }
-  .end-screen{ display:grid; gap:10px; } .end-screen .fisa{ min-height:150px; justify-content:center; gap:4px; }
-  .score-big{ font:700 2.7rem/1.1 var(--font-display); } .score-sub{ color:var(--ink-soft); }
-  .end-row{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 14px; }
-  .plain-btn{ background:none; border:0; min-height:48px; font:600 1rem var(--font-ui); }
-  .signature{ font:500 0.95rem var(--font-text); color:var(--ink-soft); text-align:center; }
-  .new-word-highlight{ color:var(--red); font-weight:700; } .pasted-value{ color:var(--pasted) !important; font-weight:700 !important; }
-  .search-result-row{ padding:12px 0; border-bottom:1px solid var(--line); font:500 1rem/1.4 var(--font-text); cursor:pointer; display:flex; align-items:center; gap:12px; }
-  .search-result-row > span{ flex:1; } .search-result-row small{ display:block; font:400 0.875rem var(--font-ui); color:var(--ink-soft); }
-
-  /* ---------- panouri ---------- */
-  .sheet-overlay{ position:fixed; inset:0; background:rgba(20,24,28,0.5); z-index:50; opacity:0; pointer-events:none; transition:opacity 0.18s ease; }
-  .sheet-overlay.show{ opacity:1; pointer-events:auto; }
-  .sheet{ position:fixed; left:0; right:0; bottom:0; z-index:51; max-width:760px; margin:0 auto; background:var(--paper); border-radius:22px 22px 0 0;
-    padding:18px 18px calc(20px + var(--safe-bottom)); max-height:78vh; overflow-y:auto; transform:translateY(100%); visibility:hidden; transition:transform 0.2s cubic-bezier(.32,.72,0,1), visibility 0s 0.2s; }
-  .sheet.show{ transform:none; visibility:visible; transition:transform 0.2s cubic-bezier(.32,.72,0,1); box-shadow:0 -8px 30px rgba(0,0,0,0.22); }
-  .sheet.sheet-fullscreen{ height:calc(100dvh - 20px); max-height:none; display:flex; flex-direction:column; padding:0; overflow:hidden; }
-  .sheet-header-sticky{ padding:14px 16px 10px; border-bottom:1px solid var(--line); }
-  .sheet-title{ font:700 20px/1.25 var(--font-display); flex:1; min-width:0; }
-  .sheet-body-scroll{ flex:1; overflow-y:auto; padding:16px 16px calc(24px + var(--safe-bottom)); }
-  .sheet-section{ margin-bottom:22px; }
-  #aaSheet{ z-index:71; max-width:520px; } #aaOverlay{ z-index:70; }
-  .aa-row{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:14px; margin:14px 0; } .aa-row .zoom-percent{ font:700 20px var(--font-ui); min-width:64px; text-align:center; }
-  .zoom-btn{ min-height:56px; border:1px solid var(--line); background:var(--card-bg); border-radius:var(--r); font:700 20px var(--font-ui); }
-  .aa-sample{ font:700 1.7rem/1.2 var(--font-display); min-height:2.4em; margin-bottom:10px; }
-  .sheet-group{ margin-bottom:12px; background:var(--card-bg); border:1px solid var(--line); border-radius:var(--r); padding:0 16px; }
-  .sheet-group[open]{ padding-bottom:6px; }
-  .sheet-group summary{ font:600 1.05rem var(--font-ui); min-height:56px; list-style:none; display:flex; align-items:center; justify-content:space-between; }
-  .sheet-group summary::-webkit-details-marker{ display:none; }
-  .sheet-group summary::after{ content:''; width:9px; height:9px; border:solid var(--ink-soft); border-width:0 2px 2px 0; transform:rotate(45deg); margin-right:4px; }
-  .sheet-group[open] summary::after{ transform:rotate(-135deg); }
-  .help-text h3{ font:700 1.15rem var(--font-display); margin:14px 0 4px; } .help-text p, p.help-text{ font-size:1rem; line-height:1.55; margin:0 0 10px; }
-  .chip-row{ display:flex; flex-wrap:wrap; gap:8px; }
-  .chip{ font:500 0.95rem/1.25 var(--font-ui); border:1px solid var(--edge); border-radius:22px; padding:8px 16px; background:var(--card-bg); color:var(--ink); user-select:none; min-height:44px; display:flex; align-items:center; }
-  .chip.active{ background:var(--ink); border-color:var(--ink); color:var(--on-ink); font-weight:600; } .chip.disabled{ opacity:0.45; }
-  .pm-bar{ display:flex; flex-wrap:wrap; gap:8px 18px; margin-bottom:14px; }
-  input[type="range"]{ accent-color:var(--ink); width:100%; min-height:44px; margin:0; }
-  .btn-row{ display:flex; flex-direction:column; gap:8px; }
-  .btn-block{ font:500 1rem/1.35 var(--font-ui); background:var(--card-bg); text-align:left; border:1px solid var(--edge); color:var(--ink); border-radius:var(--r);
-    padding:12px 16px; min-height:52px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
-  input.btn-block, textarea.btn-block{ font-weight:400; display:block; }
-  .btn-block:disabled{ opacity:0.45; }
-  .paste-highlight{ background:var(--go) !important; border-color:var(--go) !important; color:var(--on-go) !important; font-weight:600; }
-  .check{ display:flex; align-items:center; gap:10px; min-height:48px; font-size:0.95rem; } .check input{ width:22px; height:22px; flex-shrink:0; accent-color:var(--ink); }
-  .file-input{ display:none; }
-  .upload-status{ font-size:0.9rem; line-height:1.45; color:var(--ink-soft); margin-top:8px; } .upload-status:empty{ display:none; } .upload-status.ok{ color:var(--green); } .upload-status.err{ color:var(--red); }
-  .corr-mark{ background:rgba(217,138,18,0.30); border-radius:3px; padding:0 2px; }
-  .corr-minor{ text-decoration:underline dotted var(--gold); text-decoration-thickness:2px; text-underline-offset:3px; }
-  .corr-modal{ position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:100; display:none; align-items:center; justify-content:center; padding:16px; } .corr-modal.show{ display:flex; }
-  .corr-modal-card{ background:var(--card-bg); border-radius:20px; width:100%; max-width:560px; max-height:80vh; overflow-y:auto; padding:14px 18px 18px; }
-  .corr-modal-head{ display:flex; align-items:center; gap:10px; margin-bottom:10px; } .corr-line{ font:400 1rem/1.5 var(--font-text); margin-bottom:8px; }
-  #hubKey{ display:contents; } #aiHubView{ display:flex; flex-direction:column; gap:10px; } #aiHubView.nokey #hubFree{ order:-1; }
-  #hubFree{ display:grid; gap:10px; }
-
-  #aiPrintArea{ display:none; }
-  :focus-visible{ outline:3px solid var(--le); outline-offset:2px; }
-  @supports (-webkit-touch-callout:none){ input, textarea, select{ font-size:max(16px, 1em) !important; } } /* iPhone mareste singur pagina la campurile sub 16px */
-  @media (prefers-reduced-motion: reduce){ *, *::before, *::after{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; transition-delay:0s !important; } }
-  @media print{
-    body > *:not(#aiPrintArea){ display:none !important; } html, body{ height:auto; overflow:visible; display:block; }
-    #aiPrintArea{ display:block !important; font-family:var(--font-text); color:#222; padding:20px; max-width:700px; margin:0 auto; }
-    #aiPrintArea h1{ font-size:1.3rem; margin-bottom:4px; } #aiPrintArea .print-date{ font-size:0.8rem; color:#666; margin-bottom:24px; }
-    #aiPrintArea .print-label{ font-size:0.8rem; color:#666; margin:18px 0 6px; } #aiPrintArea .print-text{ font-size:1rem; line-height:1.7; white-space:pre-wrap; }
-  }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <svg hidden>
@@ -988,11 +757,12 @@
 </div>
 <div id="aiPrintArea"></div>
 
+<script src="commun.js"></script>
 <script src="vocab-data.js"></script>
 <script>
 
 /* Sursa completa e in vocab-data.js (VOCAB_DATA), incarcat separat pentru cache offline curat. */
-const APP_VERSION = 'v46'; // aceeasi versiune ca CACHE_NAME din sw.js
+const APP_VERSION = 'v47'; // aceeasi versiune ca CACHE_NAME din sw.js
 if(typeof VOCAB_DATA === 'undefined'){
   document.getElementById('home').hidden = true; document.getElementById('exScreen').hidden = false; document.body.classList.add('ended');
   document.getElementById('card').innerHTML = '<div class="warning">Vocabularul nu s-a putut încărca. Verifică internetul și reîncarcă pagina; progresul tău e în siguranță.<br><br><button class="restart-btn" id="reloadAppBtn">Reîncarcă</button></div>';
@@ -1023,62 +793,6 @@ function showStorageWarning(text){
 }
 document.getElementById('storageWarnClose').addEventListener('click', ()=>{ document.getElementById('storageWarnBanner').style.display = 'none'; });
 document.getElementById('storageWarnBtn').addEventListener('click', ()=> document.getElementById('backupExportBtn').click());
-function writeStored(key, value){
-  try{ localStorage.setItem(key, JSON.stringify(value)); return true; }
-  catch(e){
-    showStorageWarning('Progresul nu s-a putut salva: spațiul de stocare e plin sau blocat. Salvează un backup acum.');
-    return false;
-  }
-}
-// Citire validata. Daca textul salvat e stricat, originalul se pastreaza intr-o copie, nu se suprascrie tacut.
-function readStored(key, clean, empty){
-  let raw = null;
-  try{ raw = localStorage.getItem(key); }catch(e){ return empty; }
-  if(raw === null) return empty;
-  try{
-    const v = clean(JSON.parse(raw));
-    if(v !== null) return v;
-  }catch(e){}
-  try{ if(localStorage.getItem(key + '_corupt') === null) localStorage.setItem(key + '_corupt', raw); }catch(e){}
-  showStorageWarning('O parte din datele salvate nu s-a putut citi. Originalul a fost păstrat separat; dacă ai un backup, importă-l din Setări → Backup și fișiere.');
-  return empty;
-}
-/* ---------- validarea datelor (salvate sau importate): fisierele importate nu sunt de incredere ---------- */
-const nonNegNum = v => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : 0; };
-const isPlainObject = v => !!v && typeof v === 'object' && !Array.isArray(v);
-const isSafeId = v => typeof v === 'string' && v.length > 0 && v.length <= 200 && v !== '__proto__';
-function cleanWordStats(obj){
-  if(!isPlainObject(obj)) return null;
-  const out = {};
-  Object.keys(obj).forEach(id=>{
-    const s = obj[id];
-    if(!isSafeId(id) || !isPlainObject(s)) return;
-    const c = {};
-    // campurile necunoscute (dintr-o versiune mai noua) se pastreaza, daca sunt valori simple
-    Object.keys(s).forEach(k=>{ if(k !== '__proto__' && ['number','boolean','string'].includes(typeof s[k])) c[k] = s[k]; });
-    c.attempts = nonNegNum(s.attempts); c.correct = Math.min(nonNegNum(s.correct), c.attempts);
-    c.streak = nonNegNum(s.streak); c.mistakeFlag = s.mistakeFlag === true;
-    if(s.lastSeenAt !== undefined) c.lastSeenAt = nonNegNum(s.lastSeenAt);
-    ['fs', 'fd', 'f0'].forEach(k=>{ if(k in c && !(typeof c[k] === 'number' && Number.isFinite(c[k]) && c[k] > 0)) delete c[k]; }); // campurile planului
-    out[id] = c;
-  });
-  return out;
-}
-function cleanMistakeIds(arr){ return Array.isArray(arr) ? [...new Set(arr.filter(isSafeId))].slice(0, 200) : null; }
-function cleanMyWords(arr){
-  if(!Array.isArray(arr)) return null;
-  return arr.filter(w => isPlainObject(w) && isSafeId(w.id) && typeof w.fr === 'string' && typeof w.ro === 'string' && w.fr.trim() && w.ro.trim())
-    .map(w => ({ id:w.id, fr:w.fr.slice(0,300), ro:w.ro.slice(0,300), artikel:['le','la'].includes(w.artikel) ? w.artikel : '', level:'MYWORDS', category:'' }));
-}
-function cleanStreak(o){
-  if(!isPlainObject(o)) return null;
-  return { count: Math.floor(nonNegNum(o.count)), lastDate: /^\d{4}-\d{2}-\d{2}$/.test(o.lastDate) ? o.lastDate : null };
-}
-function cleanAiHistory(arr){
-  if(!Array.isArray(arr)) return null;
-  return arr.filter(e => isPlainObject(e) && Number.isFinite(e.id) && typeof e.originalText === 'string' && typeof e.translatedText === 'string')
-    .map(e => ({ ...e, exersare: typeof e.exersare === 'string' ? e.exersare : undefined }));
-}
 function loadTrainerData(){ artStats = readStored('boitedefiches_artStats', cleanArtStats, {}); dayLog = readStored('boitedefiches_days', cleanDayLog, {}); }
 async function loadStats(){ wordStats = readStored('boitedefiches_wordStats', cleanWordStats, {}); }
 async function saveStats(){ writeStored('boitedefiches_wordStats', wordStats); }
@@ -1165,136 +879,17 @@ function updateMyWordsChipLabel(){
   const chip = document.getElementById('myWordsChip');
   if(chip) chip.textContent = `Cuvintele mele (${myWords.length})`;
 }
-/* ---------- planul zilei: FSRS-6 (parametrii impliciti, tinta de retinere 90%) ----------
-   Pe langa statistica existenta, fiecare cuvant are fs = stabilitate (zile pana scade retinerea la 90%),
-   fd = dificultate (1-10) si f0 = prima intalnire. Sunt campuri in wordStats, deci intra in backup si se
-   combina ca restul. Cuvintele exersate inainte de v45 pornesc de la o estimare din istoricul lor. */
-const FSRS_W = [0.212,1.2931,2.3065,8.2956,6.4133,0.8334,3.0194,0.001,1.8722,0.1666,0.796,1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542];
-const REVIEWS_PER_DAY = 60; // dupa o pauza lunga, restantele se impart pe mai multe zile
-const clampNum = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
-const dayNum = (ts)=>{ const d = new Date(ts); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }; // zile LOCALE
-const intervalDays = (stab) => clampNum(Math.round(stab), 1, 365);
-const recallChance = (days, stab) => Math.pow(1 + (Math.pow(0.9, -1 / FSRS_W[20]) - 1) * days / stab, -FSRS_W[20]);
-const startDifficulty = (g) => clampNum(FSRS_W[4] - Math.exp((g - 1) * FSRS_W[5]) + 1, 1, 10);
-function memoryOf(s){
-  const today = dayNum(Date.now());
-  let stab = s.fs, diff = s.fd;
-  if(!(stab > 0 && stab <= 36500 && diff >= 1 && diff <= 10)){ // exersat inainte de v45
-    stab = s.mistakeFlag && !s.streak ? 0.5 : [1, 2.3, 5, 10, 20, 35][Math.min(5, Math.floor(nonNegNum(s.streak)))];
-    diff = clampNum(3 + 6 * (1 - nonNegNum(s.correct) / Math.max(1, nonNegNum(s.attempts))), 1, 10);
-  }
-  const last = s.lastSeenAt ? Math.min(today, dayNum(s.lastSeenAt)) : today - intervalDays(stab);
-  return { stab, diff, elapsed: today - last, due: last + intervalDays(stab) };
-}
-function nextMemory(m, correct){
-  const w = FSRS_W, g = correct ? 3 : 1, { stab: s, diff: d } = m;
-  let ns;
-  if(m.elapsed === 0){ // a doua oara in aceeasi zi
-    const inc = Math.pow(s, -w[19]) * Math.exp(w[17] * (g - 3 + w[18]));
-    ns = s * (correct ? Math.max(inc, 1) : inc);
-  } else {
-    const p = recallChance(m.elapsed, s);
-    ns = correct
-      ? s * (1 + Math.exp(w[8]) * (11 - d) * Math.pow(s, -w[9]) * (Math.exp((1 - p) * w[10]) - 1))
-      : Math.min(s / Math.exp(w[17] * w[18]), w[11] * Math.pow(d, -w[12]) * (Math.pow(s + 1, w[13]) - 1) * Math.exp((1 - p) * w[14]));
-  }
-  const moved = d - w[6] * (g - 3) * (10 - d) / 9;
-  return { stab: clampNum(ns, 0.001, 36500), diff: clampNum(w[7] * (w[4] - Math.exp(3 * w[5]) + 1) + (1 - w[7]) * moved, 1, 10) };
-}
-function updateMemory(s, correct){
-  const g = correct ? 3 : 1;
-  const next = s.attempts ? nextMemory(memoryOf(s), correct) : { stab: FSRS_W[g - 1], diff: startDifficulty(g) };
-  if(!s.attempts) s.f0 = Date.now();
-  s.fs = +next.stab.toFixed(4); s.fd = +next.diff.toFixed(4);
-}
-// Ce e de facut azi: repetarile scadente (cele mai aproape de uitare primele) si cuvintele noi ramase
-function planToday(words = activeWords()){
-  const today = dayNum(Date.now()), map = allWordsById();
-  let newToday = 0, reviewed = 0; // cuvinte diferite exersate azi, din orice nivel
-  Object.keys(wordStats).forEach(id=>{
-    const s = wordStats[id], w = map[id];
-    if(!w || DIRECTION_AGNOSTIC_LEVELS.has(w.level) || !s.lastSeenAt || dayNum(s.lastSeenAt) !== today) return;
-    if(s.f0 && dayNum(s.f0) === today) newToday++; else reviewed++;
-  });
-  const due = [], fresh = [], rest = [];
-  let tomorrow = 0;
-  words.forEach(w=>{
-    const s = wordStats[w.id];
-    if(!s || !s.attempts){ fresh.push(w); return; }
-    const m = memoryOf(s);
-    if(m.due <= today) due.push({ w, p: recallChance(m.elapsed, m.stab) });
-    else { if(m.elapsed) rest.push(w); if(m.due === today + 1) tomorrow++; }
-  });
-  due.sort((a, b) => a.p - b.p);
-  const room = clampNum(REVIEWS_PER_DAY - reviewed, 0, due.length);
-  return {
-    due: due.slice(0, room).map(x => x.w), late: due.slice(room).map(x => x.w), fresh, rest,
-    newLeft: clampNum(newPerDay - newToday, 0, fresh.length),
-    doneToday: newToday + reviewed,
-    tomorrow: Math.min(REVIEWS_PER_DAY, tomorrow + due.length - room)
-  };
-}
-function planRound(words, size){
-  const p = planToday(words);
-  if(p.due.length + p.newLeft){
-    const news = Math.min(p.newLeft, Math.max(5, size - p.due.length));
-    return shuffle(p.due.slice(0, size - news).concat(weightedSample(p.fresh, news)));
-  }
-  // planul e gata, dar vrei inca o runda: restante, apoi cuvinte nevazute azi, apoi orice
-  const out = p.late.slice(0, size);
-  [p.rest.concat(newPerDay ? p.fresh : []), words].forEach(list=>{
-    if(out.length < size) out.push(...weightedSample(list.filter(w => !out.includes(w)), size - out.length));
-  });
-  return shuffle(out);
-}
 const planText = (p)=> [p.due.length && `${p.due.length} de repetat`, p.newLeft && (p.newLeft === 1 ? '1 nou' : `${p.newLeft} noi`)].filter(Boolean).join(' · ');
 const doneText = (p)=>{
   const next = [p.tomorrow && `${p.tomorrow} de repetat`, newPerDay && p.fresh.length && `${Math.min(newPerDay, p.fresh.length)} noi`].filter(Boolean).join(' · ');
   return 'Gata pe azi.' + (next ? ` Mâine: ${next}` : '');
 };
 
-function recordAnswer(id, correct){
-  noteAnswer();
-  if(!wordStats[id]) wordStats[id] = {attempts:0, correct:0, streak:0, mistakeFlag:false};
-  if(wordStats[id].streak === undefined) wordStats[id].streak = 0; // migrare date vechi, fara camp streak
-  if(wordStats[id].mistakeFlag === undefined) wordStats[id].mistakeFlag = false; // migrare, fara camp mistakeFlag
-  updateMemory(wordStats[id], correct); // inainte de attempts/lastSeenAt: are nevoie de starea veche
-  wordStats[id].attempts++;
-  wordStats[id].lastSeenAt = Date.now();
-  if(correct){
-    wordStats[id].correct++;
-    wordStats[id].streak++; // raspunsuri corecte CONSECUTIVE - reseteaza la orice greseala
-    // "iertare": dupa 3 raspunsuri corecte de la ultima greseala, stergem urma rosie -
-    // de aici incolo cuvantul se comporta si arata identic cu unul care n-a gresit niciodata
-    if(wordStats[id].mistakeFlag && wordStats[id].streak >= 3){
-      wordStats[id].mistakeFlag = false;
-    }
-    const idx = mistakeIds.indexOf(id);
-    if(idx !== -1){ mistakeIds.splice(idx, 1); saveMistakes(); }
-  } else {
-    wordStats[id].streak = 0;
-    wordStats[id].mistakeFlag = true;
-    const idx = mistakeIds.indexOf(id);
-    if(idx !== -1) mistakeIds.splice(idx, 1);
-    mistakeIds.unshift(id);
-    if(mistakeIds.length > 200) mistakeIds.length = 200;
-    saveMistakes();
-  }
-  saveStats();
-}
 
 /* ---------- utils ---------- */
-function shuffle(arr){
-  const a = arr.slice();
-  for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
-  return a;
-}
 // scoate din textul utilizatorului eventualele etichete de delimitare, ca sa nu poata "iesi" din ele
 function stripDelimiterTags(s, tag){
   return String(s).replace(new RegExp('<[ \\t]*\\/?[ \\t]*' + tag + '[ \\t]*>', 'gi'), '');
-}
-function escapeHtml(s){
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 // cuvinte cu "h aspirat" - NU elidiaza (la haine, nu l'haine), spre deosebire de "h mut" (l'homme).
 // lista acopera toate cuvintele cu h din vocab-data.js care sunt aspirate, plus cateva foarte
@@ -1350,20 +945,6 @@ function allWordsById(){
   myWords.forEach(w => map[w.id] = w);
   return map;
 }
-function csvEscape(v){
-  let s = String(v == null ? '' : v);
-  if(/^[=+@-]/.test(s)) s = "'" + s; // Excel ar rula valoarea ca formula; la reimport apostroful se scoate
-  return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
-}
-function downloadBlob(content, filename, type){
-  if(/^text\/csv/.test(type || '')) content = '\ufeff' + content; // Excel recunoaste astfel diacriticele
-  const blob = new Blob([content], {type});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = filename;
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
 
 /* ---------- active pool ---------- */
 function activeWords(){
@@ -1410,30 +991,6 @@ function populateVoiceList(){
   }
 }
 
-let speechRate = 1.0; // reglabila din Setari (0.5-1.5), valabila la ambele voci
-let ttsVolume = 1.0; // reglabil din Setari (0-1), valabil la ambele voci - butoanele fizice
-                      // de volum ale telefonului nu pot fi interceptate de o pagina web
-                      // (API-ul nu exista, e o restrictie de sistem), asta-i alternativa
-function loadTtsVolume(){
-  try{
-    const raw = localStorage.getItem('boitedefiches_ttsVolume');
-    ttsVolume = raw ? parseFloat(raw) : 1.0;
-    if(isNaN(ttsVolume) || ttsVolume < 0 || ttsVolume > 1) ttsVolume = 1.0;
-  }catch(e){ ttsVolume = 1.0; }
-}
-function saveTtsVolume(vol){
-  try{ localStorage.setItem('boitedefiches_ttsVolume', String(vol)); }catch(e){}
-}
-function loadSpeechRate(){
-  try{
-    const raw = localStorage.getItem('boitedefiches_speechRate');
-    speechRate = raw ? parseFloat(raw) : 1.0;
-    if(isNaN(speechRate) || speechRate < 0.5 || speechRate > 1.5) speechRate = 1.0; // intervalul cursorului
-  }catch(e){ speechRate = 1.0; }
-}
-function saveSpeechRate(rate){
-  try{ localStorage.setItem('boitedefiches_speechRate', String(rate)); }catch(e){}
-}
 // fara voce franceza butonul 🔊 parea stricat: spunem o data ce lipseste
 let noVoiceWarned = false;
 function warnNoFrenchVoice(){
@@ -1456,58 +1013,6 @@ function speakFrench(text, onEndCallback){
     if(onEndCallback){ utter.onend = onEndCallback; utter.onerror = onEndCallback; }
     window.speechSynthesis.speak(utter);
   }catch(e){ if(onEndCallback) setTimeout(onEndCallback, 0); } // TTS indisponibil: cine asteapta sfarsitul rostirii continua
-}
-
-/* ---------- Sinteza vocala romana - separata de cea franceza (voci diferite), cu propria
-   preferinta salvata in Setari, la fel ca la franceza ---------- */
-let availableRomanianVoices = [];
-let selectedVoiceURIRo = '';
-function loadVoicePrefRo(){
-  try{ selectedVoiceURIRo = localStorage.getItem('boitedefiches_voiceURIRo') || ''; }
-  catch(e){ selectedVoiceURIRo = ''; }
-}
-function saveVoicePrefRo(uri){
-  try{ localStorage.setItem('boitedefiches_voiceURIRo', uri); }catch(e){}
-}
-function refreshRomanianVoices(){
-  if(!('speechSynthesis' in window)) return;
-  const all = window.speechSynthesis.getVoices();
-  availableRomanianVoices = all.filter(v => v.lang && v.lang.toLowerCase().startsWith('ro'));
-  const select = document.getElementById('voiceSelectRo');
-  if(!select) return;
-  if(availableRomanianVoices.length === 0){
-    select.innerHTML = '<option value="">Nicio voce română găsită pe acest dispozitiv</option>';
-    return;
-  }
-  select.innerHTML = availableRomanianVoices.map(v =>
-    `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})${v.localService ? '' : ' · rețea'}</option>`
-  ).join('');
-  const savedExists = availableRomanianVoices.some(v => v.voiceURI === selectedVoiceURIRo);
-  if(savedExists){
-    select.value = selectedVoiceURIRo;
-  } else {
-    const networkVoice = availableRomanianVoices.find(v => !v.localService);
-    selectedVoiceURIRo = (networkVoice || availableRomanianVoices[0]).voiceURI;
-    select.value = selectedVoiceURIRo;
-    saveVoicePrefRo(selectedVoiceURIRo);
-  }
-}
-// intoarce true/false - util modulelor care trebuie sa reactioneze onest daca vocea romana
-// nu exista deloc pe dispozitiv (nu toate dispozitivele au voci romanesti instalate implicit)
-function speakRomanian(text, onEndCallback){
-  try{
-    if(!('speechSynthesis' in window) || !availableRomanianVoices.length) return false;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = 'ro-RO';
-    utter.rate = speechRate;
-    utter.volume = ttsVolume;
-    const chosen = availableRomanianVoices.find(v => v.voiceURI === selectedVoiceURIRo);
-    utter.voice = chosen || availableRomanianVoices[0];
-    if(onEndCallback){ utter.onend = onEndCallback; utter.onerror = onEndCallback; }
-    window.speechSynthesis.speak(utter);
-    return true;
-  }catch(e){ return false; }
 }
 
 /* ---------- Mini-player audio (Play/Stop) - pt sectiuni cu continut mai lung ---------- */
@@ -2522,7 +2027,6 @@ function buildVerbQuestion(entry){
 let round = null;
 let normalRound = null; // runda din „Ce exersezi”, inchisa la mijloc: se continua de unde a ramas
 const MAX_RETRIES = 2;
-const icon = (n) => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const ROUND_LEVELS = { verbe: 'VERBS', antsin: 'ANTSYN' };
 function wordsFor(kind){
   if(kind === 'mistakes'){
@@ -2794,20 +2298,6 @@ document.getElementById('card').addEventListener('click', (e)=>{
    Istoric separat (boitedefiches_artStats): a sti sensul nu inseamna a sti genul.
    In fata vocalei articolul e l' si ascunde genul: acolo se alege intre un si une. */
 let artStats = {};
-const cleanArtStats = (o)=>{
-  if(!isPlainObject(o)) return null;
-  const out = {};
-  Object.keys(o).forEach(id=>{ const s = o[id]; if(isSafeId(id) && isPlainObject(s)) out[id] = { a: nonNegNum(s.a), c: nonNegNum(s.c), s: nonNegNum(s.s), t: nonNegNum(s.t) }; });
-  return out;
-};
-function mergeArtStats(local, imported){
-  const out = { ...local };
-  Object.keys(imported).forEach(id=>{
-    const l = out[id], i = imported[id];
-    out[id] = l ? { ...(i.t > l.t ? i : l), a: Math.max(l.a, i.a), c: Math.max(l.c, i.c) } : i;
-  });
-  return out;
-}
 /* Scoase din antrenor. NEVERIFICAT de un vorbitor nativ.
    1) persoane care pot fi si „le”, si „la”; 2) doua genuri cu doua sensuri (le livre / la livre) sau acelasi sens;
    3) cuvinte folosite fara articol ori care nu sunt substantive obisnuite; 4) traducere nesigura in lista. */
@@ -2956,19 +2446,6 @@ document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && !home
 
 /* ---------- jurnalul zilnic (cate raspunsuri pe zi) ---------- */
 let dayLog = {};
-const cleanDayLog = (o)=>{
-  if(!o || typeof o !== 'object' || Array.isArray(o)) return null;
-  const out = {};
-  Object.keys(o).filter(k => /^\d{4}-\d\d-\d\d$/.test(k)).sort().slice(-400).forEach(k => { out[k] = Math.floor(nonNegNum(o[k])); });
-  return out;
-};
-const mergeDayLog = (l, i)=>{ const out = { ...l }; Object.keys(i).forEach(k => { out[k] = Math.max(out[k] || 0, i[k]); }); return out; };
-function noteAnswer(){
-  refreshStreak();
-  const d = localDateStr(new Date());
-  dayLog[d] = (dayLog[d] || 0) + 1;
-  writeStored('boitedefiches_days', dayLog);
-}
 function renderProgress(){
   renderLevelProgress();
   const map = allWordsById(), ids = Object.keys(wordStats).filter(id => map[id] && wordStats[id].attempts);
@@ -3125,31 +2602,6 @@ document.querySelectorAll('.level-chip').forEach(chip=>{
   });
 });
 
-/* ---------- tema (deschisa/intunecata) ---------- */
-function applyTheme(theme){
-  if(theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
-  else document.documentElement.removeAttribute('data-theme');
-  const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if(metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#10243A' : '#FFF4E3');
-  document.querySelectorAll('.theme-chip').forEach(chip=>{
-    chip.classList.toggle('active', chip.dataset.theme === theme);
-  });
-  try{ localStorage.setItem('boitedefiches_theme', theme); }catch(e){}
-}
-document.querySelectorAll('.theme-chip').forEach(chip=>{
-  chip.addEventListener('click', ()=> applyTheme(chip.dataset.theme));
-});
-// tema in sine a fost deja aplicata cat mai devreme (script inline, in <head>) - aici doar
-// sincronizam starea vizuala a chip-urilor cu ce s-a incarcat deja
-try{
-  const savedTheme = localStorage.getItem('boitedefiches_theme') === 'dark' ? 'dark' : 'light';
-  document.querySelectorAll('.theme-chip').forEach(chip=>{
-    chip.classList.toggle('active', chip.dataset.theme === savedTheme);
-  });
-  const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if(metaTheme && savedTheme === 'dark') metaTheme.setAttribute('content', '#10243A');
-}catch(e){}
-
 /* ---------- presetari rapide ---------- */
 document.querySelectorAll('.preset-chip').forEach(chip=>{
   chip.addEventListener('click', ()=> setLevels(chip.dataset.preset.split(',')));
@@ -3157,13 +2609,6 @@ document.querySelectorAll('.preset-chip').forEach(chip=>{
 
 const customChip = document.getElementById('customChip');
 let customName = '';
-function cleanCustomList(o){
-  if(!isPlainObject(o)) return null;
-  const words = cleanMyWords(o.words);
-  if(!words) return null;
-  return { name: String(o.name || '').slice(0, 200), active: o.active === true && words.length > 0, words: words.map(w => ({ ...w, level:'Custom' })) };
-}
-const mergeCustomList = (l, i)=> l && l.words.length ? l : i; // lista de pe dispozitiv ramane; altfel, cea din backup
 function saveCustomList(){
   try{
     if(!customWords.length) localStorage.removeItem('boitedefiches_customList');
@@ -3428,68 +2873,10 @@ document.getElementById('exportMyWordsBtn').addEventListener('click', ()=>{
   });
   downloadBlob(content, 'cuvintele-mele.csv', 'text/csv;charset=utf-8');
 });
-// setarile: se preiau doar pe un dispozitiv fara progres. Cheia API nu intra NICIODATA in backup.
-const BACKUP_SETTINGS_KEYS = ['boitedefiches_prefs', 'boitedefiches_voiceURI', 'boitedefiches_voiceURIRo', 'boitedefiches_theme', 'boitedefiches_fontZoom', 'boitedefiches_speechRate', 'boitedefiches_ttsVolume', 'boitedefiches_vpRole'];
-
-/* ---------- backup complet (statistici + preferinte + greseli + streak), ca fisier .json ---------- */
-const BACKUP_KEYS = ['boitedefiches_wordStats', 'boitedefiches_mistakeIds', 'boitedefiches_streak', 'boitedefiches_myWords', 'boitedefiches_customList', 'boitedefiches_days', 'boitedefiches_artStats'].concat(BACKUP_SETTINGS_KEYS);
-// chei care reprezinta PROGRES real, de combinat intre dispozitive (nu doar suprascris) -
-// prefs/voiceURI raman EXCLUSE intentionat: sunt preferinte locale ale dispozitivului
-// (ce nivel ai selectat acum, ce voce foloseste telefonul asta), nu are sens sa le "combini"
-const BACKUP_MERGE_KEYS = ['boitedefiches_wordStats', 'boitedefiches_mistakeIds', 'boitedefiches_streak', 'boitedefiches_myWords', 'boitedefiches_customList', 'boitedefiches_days', 'boitedefiches_artStats', 'boitedefiches_aiHistory'];
-// Maximul, nu suma: istoricul comun celor doua dispozitive s-ar numara de doua ori, iar acelasi
-// backup importat repetat ar umfla statisticile (10 -> 20 -> 30 de incercari)
-function mergeWordStats(local, imported){
-  const result = {...local};
-  Object.keys(imported).forEach(id=>{
-    if(!result[id]){
-      result[id] = imported[id];
-    } else {
-      const l = result[id], im = imported[id];
-      const mostRecent = (im.lastSeenAt||0) > (l.lastSeenAt||0) ? im : l;
-      result[id] = {
-        ...mostRecent, // pastreaza si campurile adaugate de versiuni mai noi
-        attempts: Math.max(l.attempts||0, im.attempts||0),
-        correct: Math.max(l.correct||0, im.correct||0),
-        streak: mostRecent.streak,
-        mistakeFlag: mostRecent.mistakeFlag,
-        lastSeenAt: mostRecent.lastSeenAt
-      };
-    }
-  });
-  return result;
-}
-function mergeMyWords(local, imported){
-  const existingIds = new Set(local.map(w=>w.id));
-  const merged = [...local];
-  imported.forEach(w=>{ if(w && w.id && !existingIds.has(w.id)){ merged.push(w); existingIds.add(w.id); } });
-  return merged;
-}
-function mergeAiHistory(local, imported){
-  const ids = new Set(local.map(e => e.id));
-  return local.concat(imported.filter(e => !ids.has(e.id) && ids.add(e.id))).sort((a,b) => a.id - b.id);
-}
-function mergeMistakeIds(local, imported){
-  return [...new Set([...imported, ...local])].slice(0, 200);
-}
-function mergeStreak(local, imported){
-  if(!local || !local.lastDate || !local.count) return imported;
-  if(!imported || !imported.lastDate || !imported.count) return local;
-  const day = d => Math.round(Date.parse(d + 'T00:00:00Z') / 86400000);
-  const [older, newer] = local.lastDate <= imported.lastDate ? [local, imported] : [imported, local];
-  const olderEnd = day(older.lastDate), newerEnd = day(newer.lastDate);
-  const start = Math.min(olderEnd - older.count, newerEnd - newer.count);
-  return olderEnd >= newerEnd - newer.count ? { count: newerEnd - start, lastDate: newer.lastDate } : newer;
-}
 document.getElementById('backupExportBtn').addEventListener('click', ()=>{
   const backup = { _app: 'La Boîte de Fiches', _version: 1, _exportedAt: new Date().toISOString(), data: {} };
   const withHistory = document.getElementById('backupAiHistory').checked;
-  BACKUP_KEYS.concat(withHistory ? ['boitedefiches_aiHistory'] : []).forEach(key=>{
-    try{
-      const raw = localStorage.getItem(key);
-      if(raw !== null) backup.data[key] = raw;
-    }catch(e){}
-  });
+  Object.assign(backup.data, backupData(withHistory));
   const dateStr = new Date().toISOString().slice(0,10);
   downloadBlob(JSON.stringify(backup, null, 2), `boite-de-fiches-backup-${dateStr}.json`, 'application/json;charset=utf-8');
   document.getElementById('backupStatus').textContent = 'Backup salvat.';
@@ -3504,7 +2891,7 @@ document.getElementById('backupExportBtn').addEventListener('click', ()=>{
       exista deja progres de protejat: Firefox afiseaza o intrebare la aceasta cerere, iar un
       vizitator nou nu trebuie intampinat cu asa ceva. Chrome decide singur, fara intrebare.
    2) Memento de backup - doar cu >= 20 de cuvinte exersate si fara backup in ultimele 30 de
-      zile; la inchidere (✕) tace inca 30 de zile. Cheile noi NU intra in BACKUP_KEYS. */
+      zile; la inchidere (✕) tace inca 30 de zile. Cheile noi NU intra in backup. */
 const BACKUP_REMINDER_MIN_WORDS = 20;
 const BACKUP_REMINDER_DAYS = 30;
 function daysSince(isoStr){
@@ -3578,37 +2965,9 @@ document.getElementById('backupFileInput').addEventListener('change', (e)=>{
       if(!confirm(confirmMsg)) return;
 
       const wasEmpty = Object.keys(wordStats).length === 0; // telefon nou, fara progres
-      const parts = {
-        boitedefiches_wordStats:  [cleanWordStats, {}, mergeWordStats],
-        boitedefiches_myWords:    [cleanMyWords, [], mergeMyWords],
-        boitedefiches_mistakeIds: [cleanMistakeIds, [], mergeMistakeIds],
-        boitedefiches_streak:     [cleanStreak, null, mergeStreak],
-        boitedefiches_customList: [cleanCustomList, null, mergeCustomList],
-        boitedefiches_days:       [cleanDayLog, {}, mergeDayLog],
-        boitedefiches_artStats:   [cleanArtStats, {}, mergeArtStats],
-        boitedefiches_aiHistory:  [cleanAiHistory, [], mergeAiHistory]
-      };
-      const failed = [];
-      BACKUP_MERGE_KEYS.forEach(key=>{ // o parte corupta nu opreste restul, dar este raportata
-        if(parsed.data[key] === undefined) return;
-        const [clean, empty, merge] = parts[key];
-        try{
-          const imported = clean(JSON.parse(parsed.data[key]));
-          if(imported === null) throw new Error('format');
-          let merged = merge(readStored(key, clean, empty), imported);
-          if(key === 'boitedefiches_mistakeIds'){ // greselile deja rezolvate pe unul dintre dispozitive nu reapar
-            const st = readStored('boitedefiches_wordStats', cleanWordStats, {});
-            merged = merged.filter(id => !st[id] || st[id].mistakeFlag);
-          }
-          if(!writeStored(key, merged)) throw new Error('stocare');
-        }catch(err){ failed.push(key.replace('boitedefiches_', '')); }
-      });
+      const failed = combineBackup(parsed.data);
       // preferintele se preiau doar pe un dispozitiv fara progres; altfel raman cele locale
-      if(wasEmpty){
-        BACKUP_SETTINGS_KEYS.forEach(key=>{
-          if(typeof parsed.data[key] === 'string'){ try{ localStorage.setItem(key, parsed.data[key]); }catch(err){} }
-        });
-      }
+      if(wasEmpty) takeBackupSettings(parsed.data);
       if(failed.length){
         await loadStats(); await loadMistakes(); await loadMyWords();
         status.textContent = `Backup importat doar parțial. Nu s-au putut prelua: ${failed.join(', ')}. Restul progresului e salvat.`;
@@ -3927,7 +3286,7 @@ const installBannerBtn = document.getElementById('installBannerBtn');
 const installBannerClose = document.getElementById('installBannerClose');
 let inAppBannerTimer = null;
 
-function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+
 function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
 function isMarkedInstalled(){ return lsGet('boitedefiches_installed') === '1'; }
 function markInstalled(){ lsSet('boitedefiches_installed', '1'); }
@@ -4100,27 +3459,6 @@ window.addEventListener('appinstalled', () => {
 });
 installBannerClose.addEventListener('click', snoozeInstallBanner);
 
-// data LOCALA (nu UTC: intre 00:00 si 02:00 ziua ar fi fost inca cea de ieri)
-function localDateStr(d){
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-}
-function updateStreak(){
-  const now = new Date();
-  const today = localDateStr(now);
-  const streak = readStored('boitedefiches_streak', cleanStreak, {count:0, lastDate:null});
-  if(!streak.lastDate || streak.lastDate < today){
-    const yesterday = localDateStr(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
-    streak.count = (streak.lastDate === yesterday) ? streak.count + 1 : 1;
-    streak.lastDate = today;
-    writeStored('boitedefiches_streak', streak);
-  }
-  return streak;
-}
-// seria afisata: 0 daca ultima zi exersata e mai veche de ieri
-function streakNow(){
-  const now = new Date(), last = currentStreak && currentStreak.lastDate;
-  return last && last >= localDateStr(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)) ? currentStreak.count : 0;
-}
 // ziua se numara la primul raspuns
 function refreshStreak(){
   if(currentStreak.lastDate === localDateStr(new Date())) return;
@@ -4674,46 +4012,6 @@ function renderLevelProgress(){
   el.innerHTML = html || '<div class="upload-status">Nu ai exersat încă niciun cuvânt.</div>';
 }
 
-/* ---------- zoom / marire font (accesibilitate) ---------- */
-const ZOOM_MIN = 0.85, ZOOM_MAX = 1.7, ZOOM_STEP = 0.1, ZOOM_DEFAULT = 1;
-let fontZoom = 1;
-function loadZoom(){
-  try{
-    const raw = localStorage.getItem('boitedefiches_fontZoom');
-    fontZoom = raw ? parseFloat(raw) : ZOOM_DEFAULT;
-    if(!fontZoom || isNaN(fontZoom)) fontZoom = ZOOM_DEFAULT;
-  }catch(e){ fontZoom = ZOOM_DEFAULT; }
-}
-function applyZoom(){
-  document.documentElement.style.fontSize = (16 * fontZoom) + 'px';
-  try{ localStorage.setItem('boitedefiches_fontZoom', String(fontZoom)); }catch(e){}
-  document.querySelectorAll('.zoom-percent').forEach(el => el.textContent = Math.round(fontZoom * 100) + '%');
-  // titlul barei de sus ramane mereu vizibil: bara are acum marime fixa, nu mai creste cu zoom-ul
-}
-document.querySelectorAll('.zoom-in-btn').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    fontZoom = Math.min(ZOOM_MAX, Math.round((fontZoom + ZOOM_STEP) * 100) / 100);
-    applyZoom();
-  });
-});
-document.querySelectorAll('.zoom-out-btn').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    fontZoom = Math.max(ZOOM_MIN, Math.round((fontZoom - ZOOM_STEP) * 100) / 100);
-    applyZoom();
-  });
-});
-document.querySelectorAll('.zoom-reset-btn').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    fontZoom = ZOOM_DEFAULT;
-    applyZoom();
-  });
-});
-
-const aaSheet = document.getElementById('aaSheet'), aaOverlay = document.getElementById('aaOverlay');
-function toggleAa(show){ aaSheet.classList.toggle('show', show); aaOverlay.classList.toggle('show', show); }
-document.querySelectorAll('.aa-open').forEach(b => b.addEventListener('click', ()=> toggleAa(true)));
-document.getElementById('aaCloseBtn').addEventListener('click', ()=> toggleAa(false));
-aaOverlay.addEventListener('click', ()=> toggleAa(false));
 
 /* ---------- AI (Claude) - Faza 0: doar cheie + test de conexiune ---------- */
 function loadClaudeKey(){
@@ -6415,49 +5713,7 @@ if(ttsVolumeSlider){
   });
 }
 
-/* ---------- service worker registration (enables offline + installability) ---------- */
-if ('serviceWorker' in navigator) {
-  let swRefreshing = false;
-  // la PRIMA vizita pagina nu e inca controlata de niciun service worker; preluarea controlului
-  // (clients.claim) declanseaza controllerchange, dar NU e o actualizare - fara acest test,
-  // un utilizator nou vedea "O versiune noua e gata" chiar la prima deschidere (bug din v122)
-  const swHadController = !!navigator.serviceWorker.controller;
-  function showUpdateBanner(){
-    document.getElementById('updateBanner').style.display = 'flex';
-    document.getElementById('installBanner').style.display = 'none'; // actualizarea are prioritate
-  }
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').then(reg=>{
-      // daca exista deja un worker instalat, care asteapta sa preia controlul, aratam
-      // bannerul direct (poate s-a intamplat intre incarcari, inainte sa apucam sa ascultam)
-      if(reg.waiting) showUpdateBanner();
-      reg.addEventListener('updatefound', ()=>{
-        const newWorker = reg.installing;
-        if(!newWorker) return;
-        newWorker.addEventListener('statechange', ()=>{
-          // 'installed' + exista deja un controller activ = e o ACTUALIZARE, nu prima
-          // instalare (la prima instalare, navigator.serviceWorker.controller e inca null)
-          if(newWorker.state === 'installed' && navigator.serviceWorker.controller){
-            showUpdateBanner();
-          }
-        });
-      });
-    }).catch(() => { /* offline install still works without SW */ });
-  });
-  // se declanseaza cand un service worker NOU chiar a preluat controlul (sw-ul nostru
-  // foloseste deja skipWaiting+clients.claim, deci asta se-ntampla curand, automat) -
-  // nu reincarcam fortat, doar confirmam prin acelasi banner, ca sa nu intrerupem un
-  // exercitiu in curs fara voia utilizatorului
-  navigator.serviceWorker.addEventListener('controllerchange', ()=>{
-    if(swRefreshing || !swHadController) return;
-    swRefreshing = true;
-    showUpdateBanner();
-  });
-  document.getElementById('updateBannerBtn').addEventListener('click', ()=> window.location.reload());
-  document.getElementById('updateBannerClose').addEventListener('click', ()=>{
-    document.getElementById('updateBanner').style.display = 'none';
-  });
-}
+registerServiceWorker();
 </script>
 </body>
 </html>

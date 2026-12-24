@@ -1,6 +1,6 @@
 // prefixul conteaza: pe tomitaro25.github.io stau si alte aplicatii, cu cache-urile lor
 const CACHE_PREFIX = 'boite-de-fiches-';
-const CACHE_NAME = CACHE_PREFIX + 'v46'; // aceeasi versiune ca APP_VERSION din index.html
+const CACHE_NAME = CACHE_PREFIX + 'v47'; // aceeasi versiune ca APP_VERSION din index.html
 // cache:'reload' = direct de pe server; altfel instalarea putea lua fisierele vechi din cache-ul HTTP
 const fresh = (f) => new Request(f, { cache: 'reload' });
 const APP_SHELL = [
@@ -10,7 +10,9 @@ const APP_SHELL = [
   './icon-512.png',
   './icon-192-maskable.png',
   './icon-512-maskable.png',
-  './vocab-data.js'
+  './vocab-data.js',
+  './commun.js',
+  './style.css'
 ];
 // Fonturile se salvează separat, fiecare pe cont propriu: dacă vreunul lipsește de pe server,
 // instalarea versiunii noi NU eșuează (cache.addAll e "totul sau nimic") - textul cade doar
