@@ -1,0 +1,17 @@
+const {open,SPEECH,KEY,H,reply,api,check,end}=require('./lib');(async()=>{
+ const go=async(h)=>{const p=await open({ls:{...KEY},init:SPEECH});await api(p,h||(r=>r.fulfill(reply('Bonjour ! Ça va ?'))));await p.evaluate(()=>{delete self.LanguageModel;openAiSheet();aiHubVoicePartnerBtn.click()});await p.waitForTimeout(150);await p.evaluate(()=>startVoicePartnerClaudeMode());return p};
+ const send=async(p,t)=>{await p.fill('#aiVoicePartnerTextInput',t);await p.locator('#aiVoicePartnerTextSendBtn').click();await p.waitForTimeout(300)};
+ const st=p=>p.evaluate(()=>({s:vpState,st:aiVoicePartnerStatus.textContent,h:vpClaudeHistory.map(x=>x.role+':'+x.content),dis:aiVoicePartnerTalkBtn.disabled,utt:__utt.length}));
+ let p=await go(r=>r.fulfill({status:529,contentType:'application/json',headers:H,body:'{"error":{"message":"Overloaded"}}'}));await send(p,'Bonjour');await p.waitForTimeout(3300);let r=await st(p);check('eroarea AI e vizibila',!!r.st,r);
+ await send(p,'Encore');console.log('INFO istoric dupa 2 erori:',JSON.stringify((await st(p)).h));
+ await p.locator('#aiVoicePartnerTalkBtn').click();await p.evaluate(()=>__recs.at(-1).fail('not-allowed'));r=await st(p);check('„Acces la microfon refuzat" e vizibil',!!r.st,r.st);
+ await p.locator('#aiVoicePartnerTalkBtn').click();await p.evaluate(()=>__recs.at(-1).fail('no-speech'));r=await st(p);check('„Nu te-am auzit" e vizibil',!!r.st,r.st);
+ await p.evaluate(()=>{window.__throwStart=1});await p.locator('#aiVoicePartnerTalkBtn').click();r=await st(p);check('start() care arunca nu blocheaza butonul',r.s==='idle',{...r,errs:p.errs});await p.done();
+ p=await go();await p.evaluate(()=>{speechSynthesis.speak=()=>{throw 1}});await send(p,'Bonjour');await p.waitForTimeout(3000);r=await st(p);check('sinteza vocala care arunca: nu ramane blocat',r.s==='idle',r);await p.done();
+ p=await go();await send(p,'Bonjour');await p.waitForTimeout(2800);r=await st(p);check('sinteza care nu cheama onend: exista iesire',r.s==='idle','dupa raspuns stare '+r.s+', buton dezactivat '+r.dis);await p.done();
+ p=await go(async r=>{await new Promise(z=>setTimeout(z,400));r.fulfill(reply('Bonjour !'))});await p.fill('#aiVoicePartnerTextInput','Salut');await p.locator('#aiVoicePartnerTextSendBtn').click();await p.evaluate(()=>closeAiSheet());await p.waitForTimeout(800);r=await st(p);check('dupa inchiderea panoului telefonul nu mai vorbeste',r.utt===0,r);await p.done();
+ p=await go(async(q,b,n)=>{await new Promise(z=>setTimeout(z,500));q.fulfill(reply('Rép '+n))});await p.fill('#aiVoicePartnerTextInput','Salut');await p.locator('#aiVoicePartnerTextSendBtn').click();await p.waitForTimeout(100);await p.evaluate(()=>aiVoicePartnerResetBtn.click());await p.waitForTimeout(800);r=await p.evaluate(()=>({c:aiVoicePartnerConversation.innerText,h:vpClaudeHistory}));check('„↺ Nouă" in timpul raspunsului: conversatia veche nu se intoarce',!r.c&&!r.h.length,r);
+ await p.evaluate(()=>__utt.at(-1)?.onend());await send(p,'Encore');await p.waitForTimeout(500);r=p.bodies.at(-1).messages;check('primul mesaj trimis are rol user',r[0].role==='user',r.map(m=>m.role+':'+m.content));await p.done();
+ p=await go(q=>q.fulfill(reply('',{content:[]})));await send(p,'Salut');r=await st(p);console.log('INFO raspuns gol:',JSON.stringify(r));await p.evaluate(()=>__utt.at(-1)?.onend());await send(p,'Encore');console.log('   urmatoarea cerere:',JSON.stringify(p.bodies.at(-1).messages));await p.done();
+ // fara cheie, mod local
+ end()})();

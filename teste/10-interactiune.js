@@ -1,0 +1,32 @@
+const {open,SPEECH,check,end}=require('./lib');(async()=>{
+ let p=await open({init:SPEECH,ls:{prefs:{levels:['A1'],direction:'ro-fr',mode:'smart',normalLevels:['A1']}}});
+ await p.locator('.opt').first().dblclick();check('atingere dubla pe varianta: un raspuns',await p.evaluate(()=>Object.values(wordStats).reduce((a,s)=>a+s.attempts,0))===1);
+ await p.waitForTimeout(400);const bb=await p.locator('.opt button.speak-btn').nth(1).boundingBox();const a=await p.evaluate(()=>__utt.length);await p.mouse.click(bb.x+bb.width/2,bb.y+bb.height/2);await p.waitForTimeout(50);const u=await p.evaluate(()=>__utt.length);check('🔊 de pe variante merge dupa raspuns',u>a,`rostiri ${u-a}`);
+ const url0=p.url();const lk=await p.locator('.opt a.speak-btn').first().boundingBox();const [pop]=await Promise.all([p.context().waitForEvent('page',{timeout:1500}).catch(()=>null),p.mouse.click(lk.x+lk.width/2,lk.y+lk.height/2)]);check('📖 de pe variante deschide Reverso',!!pop,pop?'deschis':'nimic');
+ const i0=await p.evaluate(()=>currentIndex);await p.locator('#nextBtnBottom').dblclick({force:true});const i1=await p.evaluate(()=>currentIndex);check('atingere dubla pe Următoarea nu sare o intrebare',i1===i0+1,i0+' -> '+i1);
+ const j=await p.evaluate(()=>currentIndex);await p.evaluate(()=>{nextBtnBottom.focus()});await p.keyboard.press('Enter');check('Enter pe butonul ascuns „Următoarea" (opacity 0) nu sare',await p.evaluate(()=>currentIndex)===j,j+' -> '+await p.evaluate(()=>currentIndex));
+ // sfarsit de runda: Enter pe butonul ascuns dupa ecranul final; toate sarite
+ await p.evaluate(()=>{for(let i=0;i<20;i++){const s=document.getElementById('skipBtn');if(s)s.click()}});console.log('INFO toate sarite:',await p.evaluate(()=>document.getElementById('card').innerText.replace(/\n/g,' ')+' engaged='+localStorage.boitedefiches_engaged));await p.done();
+ // tastatura perechi
+ p=await open({init:SPEECH});await p.evaluate(()=>{pmSource='random';openPairMatchBtn.click()});await p.waitForTimeout(400);await p.locator('.pm-left-box').first().focus();await p.keyboard.press('Enter');check('Perechi: merge cu tastatura',await p.evaluate(()=>!!pmSelectedLeftId));
+ await p.done();
+ // Perechi: sursa/limba si mod greseli
+ // curse: deschidere modul + fundal in 250 ms
+ p=await open({init:SPEECH});await p.evaluate(()=>{openModuleSheet();openPairMatchBtn.click();closeAllSheets()});await p.waitForTimeout(500);let x=await p.evaluate(()=>[...document.querySelectorAll('.show')].map(e=>e.id).filter(Boolean));check('fundal atins imediat dupa „Perechi": nimic nu se redeschide',!x.length,x);
+ await p.evaluate(()=>closeAllSheets());await p.evaluate(()=>{openModuleSheet();openWordListBrowseBtn.click()});await p.waitForTimeout(400);await p.evaluate(()=>{closeWordListSheetBtn.click();sheetOverlay.click()});await p.waitForTimeout(500);x=await p.evaluate(()=>[...document.querySelectorAll('.show')].map(e=>e.id).filter(Boolean));check('Înapoi + fundal atins imediat: nimic nu se redeschide',!x.length,x);
+ await p.evaluate(()=>{closeAllSheets();openWordListSheet('browse')});await p.done();
+ // sintaza continua dupa inchiderea panoului (player TTS)
+ p=await open({init:SPEECH,ls:{claudeApiKey:'sk-ant-x',aiHistory:[{id:1700000000000,originalText:'a',translatedText:'[FR] Bonjour.\n[RO] Salut.',source:'text'}]}});await p.evaluate(()=>{openAiSheet();openAiHistDetail(1700000000000)});await p.evaluate(()=>{window.__cancel=0;document.querySelector('.tts-player[data-player-id=histdetail] .tts-play-pause-btn').click();window.__cancel=0;closeAiSheet()});x=await p.evaluate(()=>({utt:__utt.length,cancel:__cancel,btn:document.querySelector('.tts-player[data-player-id=histdetail] .tts-play-pause-btn').innerText}));check('Player: inchiderea panoului opreste citirea',x.cancel>0,x);
+ // speak() alt cuvant in timp ce playerul e activ -> playerul ramane pe Pauza
+ await p.evaluate(()=>{speakFrench('table')});await p.done();
+ // corectura din istoric: afisata cu etichete brute?
+ p=await open({ls:{claudeApiKey:'sk-ant-x',aiHistory:[{id:1700000000000,originalText:'je suis alle',translatedText:'[CORRIGE] Je suis allé.\n[EXPLICATION] Lipsea accentul.',source:'corectura'}]}});await p.evaluate(()=>{openAiSheet();openAiHistDetail(1700000000000)});x=await p.evaluate(()=>aiHistDetailBox.innerText);check('istoric: corectura afisata fara etichete brute',!/\[CORRIGE\]/.test(x),x);const fo=await p.evaluate(()=>parseHistoryResult(loadAiHistory()[0].translatedText).frenchOnly);console.log('INFO ce rosteste playerul:',fo);await p.done();
+ p=await open({init:SPEECH});await p.evaluate(()=>{["école","tête"].forEach(d=>{const w=BUILTIN.find(x=>x.fr===d);if(w)recordAnswer(w.id,true)});openWordListSheet('browse')});await p.fill('#wordListSearchInput','ecole');check('lista mea: „ecole" gaseste „école"',await p.locator('.word-list-row').count()>0);await p.done();
+ p=await open();await p.evaluate(()=>{openSheet();renderAddWordPrompt('a <b id=inj>x</b>','ro')});check('textul cautat e afisat ca text, nu HTML',await p.locator('#inj').count()===0);
+ await p.evaluate(()=>{customWords=[{id:'C1',fr:'<i id=inj2>zzz</i>',ro:'<img id=inj3 src=x>',artikel:'',level:'Custom'}]});await p.fill('#wordSearchInput','zzz');check('cuvinte importate afisate in cautare ca text',await p.locator('#inj2,#inj3').count()===0);await p.done();
+ // Setari: Custom activ si toate nivelurile debifate, apoi Custom oprit
+ p=await open();await p.evaluate(()=>{customWords=[1,2,3,4].map(i=>({id:'C-00'+i,fr:'m'+i,ro:'r'+i,artikel:'',level:'Custom'}));customActive=true;document.querySelector('.level-chip[data-level=A1]').click();customChip.click()});x=await p.evaluate(()=>({n:selectedLevels.size,c:document.getElementById('card').innerText.slice(0,60),s:summaryLine.textContent}));check('Custom oprit cu niveluri debifate: runda ramane posibila',await p.evaluate(()=>document.querySelectorAll('.opt').length)===4,x);await p.done();
+ // schimbare de nivel in Setari in mijlocul rundei: runda curenta se pierde?
+ p=await open();await p.locator('.opt').first().click();x=await p.evaluate(()=>{nextQuestion();nextQuestion();const a=currentIndex;openSheet();document.querySelector('.level-chip[data-level=A2]').click();document.querySelector('.level-chip[data-level=A2]').click();closeSheet();return[a,currentIndex]});console.log('INFO bifat+debifat nivel in mijlocul rundei: index',x.join(' -> '));
+ // suprascriere cuvant propriu: eticheta/ID; adaugare existent in vocabular
+ await p.done();end()})();

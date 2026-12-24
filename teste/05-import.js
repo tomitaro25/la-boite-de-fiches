@@ -1,0 +1,30 @@
+const {open,check,end}=require('./lib');(async()=>{const p=await open();await p.evaluate(()=>openSheet());
+ const up=async(name,body)=>{await p.evaluate(()=>{uploadStatus.textContent=''});await p.setInputFiles('#fileInput',{name,mimeType:'text/csv',buffer:Buffer.isBuffer(body)?body:Buffer.from(body)});await p.waitForTimeout(250);return p.evaluate(()=>({s:uploadStatus.textContent,n:customWords.length,w:customWords[0],all:JSON.stringify(customWords)}))};
+ const rows=['id,french,romana,artikel,nivel','M1,école,școală,la,A1','M2,manger,a mânca,,A1','M3,lait,lapte,le,A1','M4,garçon,băiat,le,A1'];
+ let r=await up('a.csv',rows.join('\r\n'));check('CSV virgula CRLF',r.n===4,r.s);
+ r=await up('b.csv','\ufeff'+rows.join('\n'));check('CSV cu BOM',/✓/.test(r.s),r.s);
+ r=await up('c.csv',rows.join('\r\n').replace(/,/g,';'));check('CSV cu ; (Excel RO/FR)',/✓/.test(r.s),r.s);
+ r=await up('c2.csv','sep=,\n'+rows.join('\n'));check('CSV cu sep=,',/✓/.test(r.s),r.s);
+ const cp={'ș':0xba,'ț':0xfe,'ş':0xba,'ţ':0xfe,'ă':0xe3,'â':0xe2,'î':0xee,'é':0xe9,'ç':0xe7};
+ r=await up('d.csv',Buffer.from([...rows.join('\n')].map(c=>cp[c]||c.charCodeAt(0))));check('CSV Windows-1250: diacritice pastrate',!r.all.includes('\ufffd'),r.s+' '+r.w.fr+'='+r.w.ro);
+ r=await up('e.csv',Buffer.from('\ufeff'+rows.join('\n'),'utf16le'));check('CSV UTF-16 LE (BOM)',/✓/.test(r.s),r.s);
+ r=await up('e2.txt',Buffer.from('\ufeff'+rows.join('\n').replace(/,/g,'\t'),'utf16le'));check('Excel „Text Unicode" (UTF-16, tab, .txt)',/✓/.test(r.s),r.s);
+ r=await up('f.csv',rows.join('\n').replace('la,A1','l\',A1'));check('articol l\' acceptat',/✓/.test(r.s),r.s);
+ r=await up('f2.csv',rows.join('\n').replace('french','français').replace('romana','roumain'));check('antet français/roumain',/✓/.test(r.s),r.s);
+ r=await up('g.csv',rows.join('\n').replace('romana','română'));check('antet „română"',/✓/.test(r.s),r.s);
+ r=await up('h.csv',rows.join('\n').replace(/M\d/g,'X'));check('ID-uri duplicate in fisier: respinse/separate',new Set(JSON.parse(r.all).map(w=>w.id)).size===4,r.s+' ids '+JSON.parse(r.all).map(w=>w.id));
+ r=await up('i.csv',rows.join('\n').replace(/M(\d)/g,'A1-000$1'));const cl=await p.evaluate(()=>{const m=allWordsById();return {a:BUILTIN.find(w=>w.id==='A1-0001').fr,dupa:m['A1-0001'].fr}});check('ID din fisier egal cu ID din vocabular: nu inlocuieste',cl.a===cl.dupa,cl);
+ const l=a=>'french,romana\n'+a.map(x=>x+','+x+'-ro').join('\n');
+ await up('l1.csv',l(['pomme','poire','cerise','prune']));await p.evaluate(()=>{for(let i=0;i<5;i++)recordAnswer('C-001',true)});
+ r=await up('l2.csv',l(['chien','chat','souris','cheval']));const s=await p.evaluate(()=>wordStats['C-001']);check('a doua lista nu mosteneste progresul primei',!(s&&r.w.id==='C-001'),`${r.w.fr} are deja streak ${s&&s.streak}`);
+ await p.evaluate(()=>recordAnswer('C-002',false));await p.reload();await p.waitForTimeout(400);
+ const z=await p.evaluate(()=>({custom:customWords.length,chipCustom:customChip.textContent,chip:mistakesModeChip.textContent,mapate:mistakeIds.filter(i=>allWordsById()[i]).length}));check('lista proprie supravietuieste repornirii',z.custom>0,z);
+ await p.evaluate(()=>openSheet());
+ // reimport acelasi fisier corectat
+ check('campul de fisier se goleste',await p.evaluate(()=>/value\s*=\s*''/.test(handleFile.toString())));
+ await p.evaluate(()=>loadXlsxLib());const b=await p.evaluate(()=>{const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet([['french','romana','artikel'],['table','masă','la'],['lit','pat','le'],['porte','ușă','la'],[],['rouge','roșu']]),'x');return XLSX.write(w,{type:'base64'})});
+ r=await up('x.xlsx',Buffer.from(b,'base64'));await p.waitForTimeout(400);check('XLSX cu rand gol si articol lipsa',(await p.evaluate(()=>customWords.length))===4,await p.evaluate(()=>uploadStatus.textContent));
+ // export Antonime/Verbe
+ await p.evaluate(()=>{customActive=false;selectedLevels=new Set(['VERBS']);window.__b=null;const o=downloadBlob;downloadBlob=(c)=>{window.__b=c};document.getElementById('exportWordsBtn').click()});const ex=await p.evaluate(()=>__b.split('\n').slice(0,3));check('export selectie Verbe: coloane pline',ex[1].split(',').slice(0,3).every(x=>x.trim()),ex);
+ const ex2=await p.evaluate(()=>{wordStats={'VERB-present-0-0':{attempts:1,correct:1,streak:1},'C-999':{attempts:1,correct:1,streak:1}};document.getElementById('exportStatsBtn').click();return __b.split('\n')});console.log('INFO export statistici',JSON.stringify(ex2));
+ console.log('erori:',p.errs);await p.done();end()})();

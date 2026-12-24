@@ -6,12 +6,15 @@ PWA (Progressive Web App) de exersat vocabular francez-român, fără build step
 
 ## Arhitectură
 
-Un singur fișier `index.html` (~4000 linii) conține tot: markup, CSS inline (`<style>`), și JS inline (`<script>`) — fără framework, fără build/bundler, fără dependențe npm la runtime. Vocabularul stă separat, în `vocab-data.js`, încărcat ca script extern (cache offline mai curat, fișier mare care nu se schimbă des).
+Un singur fișier `index.html` (~6.600 de rânduri) conține tot: markup, CSS inline (`<style>`), și JS inline (`<script>`) — fără framework, fără build/bundler, fără dependențe npm la runtime. Vocabularul stă separat, în `vocab-data.js`, încărcat ca script extern (cache offline mai curat, fișier mare care nu se schimbă des).
 
 - `index.html` — aplicația completă
 - `vocab-data.js` — `const VOCAB_DATA = [...]`, array de rânduri `[id, francez, română, articol('le'|'la'|''), nivel, categorie(nefolosit)]`
 - `manifest.json` — config PWA (nume, iconițe `any`+`maskable`, `display:standalone`)
-- `sw.js` — service worker, strategie cache-first cu fallback la rețea; `CACHE_NAME` incrementat la fiecare livrare (invalidează cache-ul vechi)
+- `sw.js` — service worker: fiecare versiune își salvează propria copie completă (`boite-de-fiches-vNN`), care nu se mai schimbă; pagina și vocabularul rămân mereu din aceeași versiune. Șterge numai cache-urile cu prefixul propriu (pe domeniu stau și alte aplicații). La fiecare livrare se schimbă **împreună** `CACHE_NAME` (`sw.js`) și `APP_VERSION` (`index.html`); un test verifică
+- `lib/xlsx.full.min.js` — SheetJS 0.20.3 (copia npm `@e965/xlsx`), încărcat doar la importul Excel; SHA-256 `cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41`
+- `fonts/` — fonturile, găzduite local
+- `teste/` — testele automate (`./teste/ruleaza.sh`)
 - `icon-*.png` — 4 iconițe (192/512 × regulată/maskable), generate cu Pillow, tema tricoloră (steag francez, benzi verticale — spre deosebire de cel german, orizontal)
 
 ## Structuri de date cheie
@@ -26,7 +29,7 @@ Un singur fișier `index.html` (~4000 linii) conține tot: markup, CSS inline (`
 
 **Atenție**: aceste intrări NU au `.fr`/`.ro` — orice cod care iterează peste `activeWords()` (pool combinat) și presupune implicit forma unui cuvânt normal trebuie să excludă explicit `level==='ANTSYN'`/`'VERBS'`. Exact aici a fost bug-ul critic de la v24 (`classifyWord()` crăpa pe aceste intrări la calculul distractorilor) — vezi changelog.
 
-**`localStorage`** — toate cheile prefixate cu `boitedefiches_` (izolare între aplicațiile-soră, găzduite pe același domeniu GitHub Pages — `localStorage` e izolat per *domeniu*, nu per aplicație). Chei: `wordStats`, `prefs`, `mistakeIds`, `myWords`, `voiceURI`, `installBannerDismissed`, `streak`, `fontZoom`, `claudeApiKey`, `aiHistory`. `BACKUP_KEYS` conține subsetul inclus în export/import de backup (nu include `aiHistory` — are propriul export/import JSON, cu deduplicare, nu suprascriere).
+**`localStorage`** — toate cheile prefixate cu `boitedefiches_` (izolare între aplicațiile-soră, găzduite pe același domeniu GitHub Pages — `localStorage` e izolat per *domeniu*, nu per aplicație). Chei: progres — `wordStats`, `mistakeIds`, `streak`, `myWords`, `customList`; setări — `prefs`, `voiceURI`, `voiceURIRo`, `theme`, `fontZoom`, `speechRate`, `ttsVolume`, `vpRole`; AI — `claudeApiKey`, `aiHistory`; diverse — `installed`, `installBannerDismissed`, `installSnoozeUntil`, `engaged`, `lastBackupAt`, `backupReminderSnooze`. Datele care nu se pot citi se păstrează în `<cheie>_corupt`. Backup-ul conține progresul și setările, istoricul AI doar la cerere, cheia API niciodată.
 
 ## Algoritmi cheie
 
@@ -57,11 +60,13 @@ Panou organizat ca hub (`aiSheet` → `showAiView(view)`, comută vizibilitatea 
 
 ## Metodologia vocabularului
 
-Sursă: [hermitdave/FrequencyWords](https://github.com/hermitdave/FrequencyWords) (`fr_50k.txt`, MIT, corpus OpenSubtitles). Lematizare cu spaCy (`fr_core_news_sm`), verificare manuală cuvânt-cu-cuvânt (eliminare nume proprii/zgomot din subtitrări), niveluri A1-C2 atribuite strict după rangul de frecvență (independent de orice curriculum instituțional). Ordinea din interiorul fiecărui nivel reflectă rangul real (esențială pentru sistemul de benzi) — a necesitat resortare completă la v20, după ce corecții manuale ulterioare (cuvinte banale mutate la nivelul corect) rupseseră ordinea inițială.
+Sursă: [hermitdave/FrequencyWords](https://github.com/hermitdave/FrequencyWords) (`fr_50k.txt`, conținut CC BY-SA 4.0, corpus OpenSubtitles). Lematizare cu spaCy (`fr_core_news_sm`), verificare manuală cuvânt-cu-cuvânt (eliminare nume proprii/zgomot din subtitrări), niveluri A1-C2 atribuite strict după rangul de frecvență (independent de orice curriculum instituțional). Ordinea din interiorul fiecărui nivel reflectă rangul real (esențială pentru sistemul de benzi) — a necesitat resortare completă la v20, după ce corecții manuale ulterioare (cuvinte banale mutate la nivelul corect) rupseseră ordinea inițială.
 
 ## Testare
 
-Fără suită de teste automată persistentă în repo — verificare la fiecare modificare, cu jsdom + Node (`vm.runInContext` pe scriptul extras din `index.html`, cu `vocab-data.js` încărcat separat), scenarii scrise ad-hoc per schimbare, rulate și șterse după validare. Pattern constant: simulare DOM completă (nu doar `node -c` pentru sintaxă), testare exhaustivă pe combinatorii mari acolo unde are sens (ex. toate cele 3000 de întrebări posibile de conjugare, toate combinațiile de niveluri selectate simultan), și reproducere explicită a bug-ului pe codul vechi înainte de a considera fix-ul confirmat.
+`./teste/ruleaza.sh` pornește aplicația local și rulează toate testele într-un Chromium real (are nevoie de node cu playwright și de python3). Acoperă: greșeli, niveluri, variante greșite, serie, import CSV/XLSX, backup, date corupte, erori AI (simulate), microfon și voce (simulate), navigare cu Înapoi/tastatură, elidare și conjugare, un profil v42, trecerea v42 → versiunea curentă, offline.
+
+Nu acoperă: telefoane reale, Safari/iPhone, Firefox, cititoare de ecran, voci și microfon reale, AI real. Regulile de limbă din teste nu sunt confirmate de un vorbitor nativ.
 
 ## Testare locală / instalare
 
@@ -72,6 +77,20 @@ Fără server necesar — deschide `index.html` direct în browser (unele funcț
 Fișierele modificate se încarcă direct în acest repository (Add file → Upload files → Commit); GitHub Pages redeploy-ează automat în 1-2 minute. `CACHE_NAME` din `sw.js` se incrementează la fiecare livrare, ca service worker-ul să invalideze cache-ul vechi pe dispozitivele cu aplicația deja instalată.
 
 ## Changelog
+
+**v43** — reparații, aproape fără schimbări de aspect.
+- **Offline și actualizări**: aplicația nu mai șterge cache-urile altor aplicații de pe domeniu; pagina nouă nu se mai combină cu vocabularul vechi; merge offline și de la adresa fără `index.html`.
+- **Progres**: avertisment când nu se poate salva; datele stricate se păstrează separat; două ferestre nu-și mai suprascriu progresul; seria folosește ora locală și crește la primul răspuns, nu la deschidere; benzile de frecvență țin cont numai de nivelurile alese.
+- **Backup**: același fișier importat de două ori nu mai umflă cifrele; greșelile rezolvate nu reapar; seriile care se ating se unesc; setările sunt incluse; istoricul AI e opțional; cheia API nu intră niciodată.
+- **„Doar greșeli"** merge și cu 1–3 cuvinte, include verbele și antonimele; 📖/⚡/🔄 ies din acest mod.
+- **Lista proprie** rămâne după repornire. ID-urile fără coloană `id` vin acum din cuvânt, deci două liste nu mai împart progresul (progresul vechi de la `C-001`... rămâne salvat, dar nu se mai leagă de cuvinte). Import: `;`, tab, `sep=`, Windows-1250, UTF-16, antete în franceză.
+- **Franceză**: *oignon* e masculin, *odeur* e feminin; „J'" înaintea vocalei; la timpurile compuse, „Il"/„Ils"; la verbele cu doi auxiliari (passer, sortir, rentrer, descendre, retourner) celălalt auxiliar nu mai apare ca greșeală; noir, autre, premier nu mai primesc variante la infinitiv; h aspirat și la cuvintele adăugate (*neverificat de un vorbitor nativ*).
+- **Căutare** fără accente, cu articol („la maison", „l'école"), potrivirea exactă prima.
+- **Navigare**: butonul Înapoi și Esc închid panourile; totul merge din tastatură; franceza e marcată pentru cititoarele de ecran.
+- **AI**: erori în română, limită de timp, apăsarea dublă nu mai trimite de două ori, răspunsurile tăiate sunt semnalate, pozele pleacă micșorate și fără metadate.
+- **Securitate**: textul din fișiere importate nu mai poate rula cod; SheetJS 0.18.5 → 0.20.3; CSV-urile exportate nu pornesc formule.
+- Teste automate în `teste/`; versiunea se vede în Setări, jos.
+
 
 **v42** — corecturi și lotul 7 (vocabularul).
 - **Importul de liste .xlsx reparat**: biblioteca Excel era împachetată din v37 sub un nume greșit (`lib/xlsx_full_min.js` în loc de `lib/xlsx.full.min.js`), deci importul din Excel dădea eroare; CSV-urile nu erau afectate. În plus (ca în Karteikarten v142), service worker-ul o salvează la instalare, deci importul merge offline chiar de la prima folosire.
@@ -258,20 +277,22 @@ Toate testate programatic (16 verificări suplimentare) și verificate cu regres
 
 ## Surse și atribuiri
 
-- **Selecția și nivelizarea cuvintelor** sunt construite **integral și independent** din rangul de frecvență reală de utilizare a limbii franceze, pe baza listei [hermitdave/FrequencyWords](https://github.com/hermitdave/FrequencyWords) (`content/2018/fr/fr_50k.txt`, derivată din corpus OpenSubtitles), licență **MIT**. Cuvintele sunt lematizate (formă de bază + tip gramatical) cu spaCy (`fr_core_news_sm`), verificate manual pentru a elimina nume proprii, forme flexionate duplicate și zgomot din subtitrări, apoi împărțite pe niveluri A1–C2 după poziția lor în clasamentul de frecvență. Nicio parte din selecție nu depinde de curriculumul vreunei instituții de examinare.
+- **Selecția și nivelizarea cuvintelor** sunt construite **integral și independent** din rangul de frecvență reală de utilizare a limbii franceze, pe baza listei [hermitdave/FrequencyWords](https://github.com/hermitdave/FrequencyWords) (`content/2018/fr/fr_50k.txt`, derivată din corpus OpenSubtitles); conținutul listei e sub **CC BY-SA 4.0** (codul acelui proiect e MIT). Cuvintele sunt lematizate (formă de bază + tip gramatical) cu spaCy (`fr_core_news_sm`), verificate manual pentru a elimina nume proprii, forme flexionate duplicate și zgomot din subtitrări, apoi împărțite pe niveluri A1–C2 după poziția lor în clasamentul de frecvență. Nicio parte din selecție nu depinde de curriculumul vreunei instituții de examinare.
 - Etichetele CEFR (A1, A2, B1, B2, C1, C2) sunt un standard public, deschis, al Consiliului Europei — nu proprietatea vreunei organizații.
-- Toate cele 6 niveluri sunt complete: A1 (519), A2 (477), B1 (763), B2 (538), C1 (342), C2 (902) — **3541 de cuvinte în total**. La rang mare (C1/C2), frecvența e un indiciu mai slab pentru dificultate reală, iar corpusul conține un procent mult mai mare de nume proprii/personaje din subtitrări (sute excluse manual) și cuvinte vulgare. Ordinea din interiorul fiecărui nivel reflectă rangul real de frecvență (esențial pentru sistemul de benzi/priorități) — verificată și resortată integral.
+- Toate cele 6 niveluri sunt complete: A1 (521), A2 (480), B1 (765), B2 (538), C1 (338), C2 (900) — **3.542 de cuvinte în total**. La rang mare (C1/C2), frecvența e un indiciu mai slab pentru dificultate reală, iar corpusul conține un procent mult mai mare de nume proprii/personaje din subtitrări (sute excluse manual) și cuvinte vulgare. Ordinea din interiorul fiecărui nivel reflectă rangul real de frecvență (esențial pentru sistemul de benzi/priorități) — verificată și resortată integral.
 - **Corecție manuală suplimentară de nivel**: cuvinte foarte banale (numerele de bază 1-90, culori de bază, animale/mâncare/corp comune) au fost mutate la nivelul CEFR corespunzător chiar și acolo unde frecvența lor brută în corpus le-ar fi plasat mai sus — subtitrările nu numără sau colorează la fel de des cum vorbesc despre alte teme. Exemplu concret: numerele de bază (`un`, `deux`, `trois`...) lipseau aproape complet din selecția inițială, pentru că extragerea automată exclude categoria gramaticală „numeral" alături de cifre/simboluri — corectat manual.
 - Traducerile în limba română sunt muncă originală.
 - Acest proiect e o resursă personală de studiu, nu revendică nicio afiliere cu hermitdave, Reverso, Anthropic sau alte instituții/persoane menționate.
 
 ## Confidențialitate
 
-Aplicația nu colectează, nu transmite și nu stochează nicio dată pe niciun server propriu. Tot ce ține de progres (statistici, preferințe, „Cuvintele mele", istoricul AI) rămâne local, în browser-ul dispozitivului tău. Conexiuni externe: Google Fonts (fonturi), Reverso (doar dacă apeși linkul respectiv), motorul de sinteză vocală al telefonului, motorul de recunoaștere vocală al browserului (dacă folosești căutarea/dictarea vocală — trimite sunetul către serverele browserului, ex. Google pentru Chrome, ca să fie transformat în text), și — doar dacă activezi opțional funcția AI (Claude) și adaugi propria cheie API — serverele Anthropic, pentru traducerile/corecturile/exercițiile cerute explicit. Cheia API rămâne salvată doar local, nu trece niciodată prin noi.
+Aplicația nu are server, conturi sau statistici de utilizare. Progresul, setările și istoricul AI rămân în browserul dispozitivului. Site-ul e găzduit de GitHub Pages, care vede adresa IP a vizitatorilor. Fonturile sunt locale.
+
+Datele ies de pe dispozitiv numai când folosești: funcțiile Claude (textul, imaginea sau conversația merg la Anthropic, cu cheia ta), dictarea și căutarea vocală (sunetul poate ajunge la furnizorul browserului), vocile marcate „rețea" (textul rostit), linkul Reverso. Pozele se micșorează și pierd metadatele (inclusiv locația) înainte de trimitere. Cheia API e salvată necriptat în browser, nu intră în backup și se poate șterge din Setări.
 
 ## Licență
 
-Codul aplicației (`index.html`, `sw.js`, `manifest.json`) e disponibil liber pentru refolosire și modificare personală. Vocabularul urmează atribuirile de mai sus (MIT pentru selecția de frecvență; traducerile românești sunt libere de folosit, fără garanții).
+Vezi [LICENSE](LICENSE): codul e MIT; vocabularul (`vocab-data.js`) e CC BY-SA 4.0, fiindcă pornește de la FrequencyWords; biblioteca Excel și fonturile au licențele lor.
 
 ## Disclaimer
 

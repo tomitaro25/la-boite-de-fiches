@@ -1,4 +1,4 @@
-SheetJS Community Edition (xlsx) 0.18.5 — Apache License 2.0, neschimbat, din pachetul npm oficial.
+SheetJS Community Edition (xlsx) 0.20.3 — Apache License 2.0, neschimbat, din copia npm @e965/xlsx@0.20.3 (dist/xlsx.full.min.js).
 
                                  Apache License
                            Version 2.0, January 2004

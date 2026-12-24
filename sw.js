@@ -1,4 +1,8 @@
-const CACHE_NAME = 'boite-de-fiches-v42';
+// prefixul conteaza: pe tomitaro25.github.io stau si alte aplicatii, cu cache-urile lor
+const CACHE_PREFIX = 'boite-de-fiches-';
+const CACHE_NAME = CACHE_PREFIX + 'v43'; // aceeasi versiune ca APP_VERSION din index.html
+// cache:'reload' = direct de pe server; altfel instalarea putea lua fisierele vechi din cache-ul HTTP
+const fresh = (f) => new Request(f, { cache: 'reload' });
 const APP_SHELL = [
   './index.html',
   './manifest.json',
@@ -31,8 +35,8 @@ const OPTIONAL_FILES = FONT_FILES.concat(['./lib/xlsx.full.min.js']);
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(APP_SHELL);
-      await Promise.allSettled(OPTIONAL_FILES.map((f) => cache.add(f)));
+      await cache.addAll(APP_SHELL.map(fresh));
+      await Promise.allSettled(OPTIONAL_FILES.map((f) => cache.add(fresh(f))));
     })
   );
   self.skipWaiting();
@@ -41,33 +45,34 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
 });
 
+// Fiecare versiune are propria copie, care nu se mai schimba dupa instalare: pagina si vocabularul
+// raman mereu din aceeasi versiune. Fisierele noi vin numai cu o versiune noua a acestui fisier.
+const OWN_FILES = new Set(APP_SHELL.concat(OPTIONAL_FILES).map((f) => new URL(f, self.location.href).pathname));
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  // Only handle GET requests
-  if (req.method !== 'GET') return;
+  // Aplicatia se deschide la /la-boite-de-fiches/, la index.html sau cu ?...: toate sunt aceeasi pagina
+  const scopePath = new URL('./', self.location.href).pathname;
+  const isApp = req.mode === 'navigate' && (url.pathname === scopePath || url.pathname === scopePath + 'index.html');
+  if (!isApp && !OWN_FILES.has(url.pathname)) return;
+  const cacheKey = isApp ? './index.html' : url.pathname;
 
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      const networkFetch = fetch(req)
-        .then((response) => {
-          // Cache a copy of successful same-origin responses (and opaque cross-origin ones)
-          if (response && (response.ok || response.type === 'opaque')) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          }
-          return response;
-        })
-        .catch(() => cached); // offline fallback to cache if network fails
-
-      // Cache-first strategy: serve cached immediately if present, else wait for network
-      return cached || networkFetch;
-    })
-  );
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(cacheKey);
+    if (cached) return cached;
+    // lipseste (ex. un font nesalvat la instalare): de pe server, apoi pastrat
+    const response = await fetch(req);
+    if (response.ok && response.type === 'basic') event.waitUntil(cache.put(cacheKey, response.clone()).catch(() => {}));
+    return response;
+  })());
 });

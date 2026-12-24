@@ -1,0 +1,7 @@
+const {open,check,end}=require('./lib');(async()=>{
+ async function seq(tz,times,ans=true){let s=null,c=[];for(const t of times){const p=await open({ctx:{timezoneId:tz},clock:t,ls:s?{streak:s}:{}});s=await p.evaluate(a=>{if(a)recordAnswer('A1-0001',true);return JSON.parse(localStorage.getItem('boitedefiches_streak')||'{"count":0}')},ans);c.push(s.count);await p.done()}return c}
+ let r=await seq('Europe/Bucharest',['2026-07-06T01:30:00+03:00','2026-07-07T12:00:00+03:00']);check('Bucuresti: luni 01:30 si marti 12:00 = 2 zile',r[1]===2,r);
+ r=await seq('Europe/Bucharest',['2026-07-06T12:00:00+03:00','2026-07-07T23:00:00+03:00','2026-07-09T01:30:00+03:00']);check('luni, marti, (miercuri lipsa), joi 01:30 = reset la 1',r[2]===1,r);
+ r=await seq('Europe/Paris',['2026-07-06T00:30:00+02:00','2026-07-06T12:00:00+02:00']);check('Paris: aceeasi zi 00:30 si 12:00 = 1',r[1]===1,r);
+ r=await seq('Europe/Paris',['2026-07-06T12:00:00+02:00','2026-07-07T12:00:00+02:00','2026-07-08T12:00:00+02:00'],false);check('3 zile doar deschise, 0 raspunsuri: seria nu creste',r[2]===0,r);
+ const p=await open({clock:'2026-07-06T20:00:00Z'});await p.clock.fastForward('26:00:00');const x=await p.evaluate(()=>{for(let i=0;i<3;i++)recordAnswer('A1-0001',true);return JSON.parse(localStorage.boitedefiches_streak)});check('aplicatie lasata deschisa peste noapte: ziua noua se numara',x.lastDate==='2026-07-07',x);await p.done();end()})();
