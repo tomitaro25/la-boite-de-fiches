@@ -448,6 +448,7 @@ function applyTheme(theme){
   if(metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#10243A' : '#FFF4E3');
   document.querySelectorAll('.theme-chip').forEach(chip=>{
     chip.classList.toggle('active', chip.dataset.theme === theme);
+    chip.setAttribute('aria-pressed', chip.dataset.theme === theme);
   });
   try{ localStorage.setItem('boitedefiches_theme', theme); }catch(e){}
 }
@@ -460,6 +461,7 @@ try{
   const savedTheme = localStorage.getItem('boitedefiches_theme') === 'dark' ? 'dark' : 'light';
   document.querySelectorAll('.theme-chip').forEach(chip=>{
     chip.classList.toggle('active', chip.dataset.theme === savedTheme);
+    chip.setAttribute('aria-pressed', chip.dataset.theme === savedTheme);
   });
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if(metaTheme && savedTheme === 'dark') metaTheme.setAttribute('content', '#10243A');
@@ -552,3 +554,21 @@ function registerServiceWorker(){
     });
   }
 }
+
+/* ---------- butonul Inapoi: pagina da navDepth() si navCloseTop() ---------- */
+let navPushed = 0, navSkipPop = false, navSyncTimer = null;
+function navSync(){
+  const depth = navDepth();
+  if(depth > navPushed){ while(navPushed < depth) history.pushState({ bfNav: ++navPushed }, ''); }
+  else if(depth < navPushed){ const back = navPushed - depth; navPushed = depth; navSkipPop = true; history.go(-back); }
+}
+// asteptam 350 ms: trecerea dintre doua panouri le inchide o clipa pe amandoua
+function navScheduleSync(){ clearTimeout(navSyncTimer); navSyncTimer = setTimeout(navSync, 350); }
+window.addEventListener('popstate', (e)=>{
+  if(navSkipPop){ navSkipPop = false; return; }
+  navPushed = (e.state && e.state.bfNav) || 0;
+  navCloseTop();
+  navScheduleSync();
+});
+document.addEventListener('click', navScheduleSync);
+if(history.state && history.state.bfNav) history.replaceState(null, ''); // pagina reincarcata cu un panou deschis

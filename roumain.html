@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<script>
+  // tema si limba aleasa, inainte de primul desen
+  try{
+    if(localStorage.getItem('boitedefiches_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    localStorage.setItem('boitedefiches_mode', 'ro');
+  }catch(e){}
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Boîte de Fiches">
+<meta name="theme-color" content="#FFF4E3">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>J’apprends le roumain — La Boîte de Fiches</title>
+<meta name="description" content="Apprendre le roumain quand on partage la vie d’un Roumain ou d’une Roumaine : mots, phrases de tous les jours et exercices. Gratuit, même hors connexion.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="La Boîte de Fiches">
+<meta property="og:title" content="J’apprends le roumain — La Boîte de Fiches">
+<meta property="og:description" content="Les mots et les phrases de la famille, de la table et de la route. Gratuit, même hors connexion.">
+<meta property="og:url" content="https://tomitaro25.github.io/la-boite-de-fiches/roumain.html">
+<meta property="og:image" content="https://tomitaro25.github.io/la-boite-de-fiches/og-image.png">
+<meta property="og:locale" content="fr_FR">
+<link rel="stylesheet" href="style.css">
+<style>
+  .s-mid{ fill:#C96F55; } [data-theme="dark"] .s-mid{ fill:#2C2F5E; }
+  .art-row.three{ grid-template-columns:repeat(3,1fr); } .art-row.three .art-btn{ font-size:1.25rem; padding:8px 4px; } .art-btn.neu{ background:#1C5E63; }
+  .fisa.g-neu > .deco{ background:#2F7F79; }
+  .hero + .tab-in #firstPick .go{ margin-top:0; }
+  .first-pick, #planBox:not([hidden]){ grid-template-columns:minmax(0,1fr); } .nums{ grid-template-columns:repeat(auto-fit,minmax(min(100%,6.4rem),1fr)); }
+  .rule b{ font-weight:700; } .hl{ color:var(--go); } .blank{ border-bottom:3px solid currentColor; padding:0 .9em; }
+  .lang2{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); gap:10px; }
+  .lang2 .row[aria-current]{ border:2px solid var(--ink); }
+  .fact{ background:var(--paper-dark); border-radius:var(--r); padding:14px 16px; font-size:1rem; line-height:1.5; } .fact h2{ font:700 1.15rem/1.3 var(--font-display); margin:0 0 4px; } .fact p{ margin:0 0 6px; } .fact a{ color:inherit; font-size:0.9rem; display:inline-flex; align-items:center; min-height:44px; }
+  .ph{ padding:12px 0; border-bottom:1px solid var(--line); display:flex; gap:10px; align-items:flex-start; } .ph:last-child{ border:0; } .ph > div{ flex:1; min-width:0; }
+  .ph b{ display:block; font:600 1.12rem/1.35 var(--font-display); } .ph span{ display:block; line-height:1.4; } .ph small{ display:block; color:var(--ink-soft); font-size:0.875rem; line-height:1.4; margin-top:3px; }
+  .ph .who{ color:var(--ink-soft); font-size:0.875rem; }
+  button.chip.active{ background:var(--ink); }
+</style>
+</head>
+<body>
+<svg hidden>
+  <symbol id="i-azi" viewBox="0 0 24 24"><rect x="4" y="7" width="13" height="13" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v10"/></symbol>
+  <symbol id="i-cauta" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-vorb" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/></symbol>
+  <symbol id="i-prog" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></symbol>
+  <symbol id="i-snd" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+</svg>
+
+<div class="install-banner" id="updateBanner" style="display:none;">
+  <span>Une nouvelle version est prête. Recharge la page pour la voir.</span>
+  <button class="install-banner-btn" id="updateBannerBtn">Recharger</button>
+  <button class="install-banner-close" id="updateBannerClose" aria-label="Fermer">✕</button>
+</div>
+<div class="install-banner" id="storageWarnBanner" role="alert" style="display:none;">
+  <span id="storageWarnText"></span>
+  <button class="install-banner-btn" id="storageWarnBtn">Sauvegarder</button>
+  <button class="install-banner-close" id="storageWarnClose" aria-label="Fermer">✕</button>
+</div>
+
+<div class="screen" id="home">
+  <header class="home-head">
+    <h1 id="tabTitle">Aujourd’hui</h1>
+    <button class="icon-btn aa-open" aria-label="Taille du texte">Aa</button>
+    <button class="icon-btn" id="openSheetBtn" aria-label="Réglages"><svg class="i"><use href="#i-set"/></svg></button>
+  </header>
+
+  <main class="tab" id="tab-azi">
+    <div class="hero" id="hero"></div>
+    <div class="tab-in">
+      <div class="first-pick" id="firstPick" hidden>
+        <h2>J’apprends le roumain</h2>
+        <p>Les mots et les phrases pour la famille, la table et la route. Quelques minutes par jour suffisent.</p>
+        <button class="go" id="firstGo">Commencer<small>tes premiers mots</small></button>
+        <a class="row" href="index.html?mode=fr" lang="ro" style="text-decoration:none;"><span>Învăț franceza<small>Aplicația e în română</small></span><svg class="i"><use href="#i-next"/></svg></a>
+      </div>
+      <div class="first-pick" id="todayMain">
+        <button class="go" id="goBtn"></button>
+        <div id="planBox"><div class="lab">Le programme du jour</div><div class="nums" id="planNums"></div><p class="plan-note" id="planNote"></p></div>
+        <div class="grid2">
+          <button class="row" id="mistakesBtn"><span>Erreurs à revoir</span><strong id="mistakesCount">0</strong></button>
+          <div class="row"><span>Jours d’affilée<small id="streakHint" hidden>Réponds aujourd’hui pour continuer la série</small></span><strong id="streakCount">0</strong></div>
+        </div>
+        <button class="row" id="practiceBtn"><span>Ce que tu révises<small id="summaryLine"></small></span><svg class="i"><use href="#i-next"/></svg></button>
+      </div>
+      <div class="lab">S’entraîner autrement</div>
+      <div class="grid2" id="trainers"></div>
+      <div class="lab">Le savais-tu ?</div>
+      <div class="fact" id="fact"></div>
+    </div>
+  </main>
+
+  <main class="tab" id="tab-mots" hidden><div class="tab-in">
+    <input type="search" id="search" class="btn-block" placeholder="Chercher en français ou en roumain" aria-label="Chercher un mot" autocomplete="off" style="width:100%;">
+    <div class="chip-row" id="lists"></div>
+    <div class="lab" id="resCount" role="status"></div>
+    <div class="panel" id="results"></div>
+    <button class="btn-block" id="moreBtn" hidden><span>Afficher la suite</span></button>
+  </div></main>
+
+  <main class="tab" id="tab-phrases" hidden><div class="tab-in">
+    <p class="help-text">Des phrases prêtes à dire, et celles que tu vas entendre. Choisis une situation.</p>
+    <div class="grid2" id="situations"></div>
+    <button class="btn-block" id="allPhrases"><span>Mélanger toutes les phrases</span></button>
+  </div></main>
+
+  <main class="tab" id="tab-progres" hidden><div class="tab-in">
+    <div class="nums" id="progressNums"></div>
+    <div class="lab">Réponses des 7 derniers jours</div>
+    <div class="week" id="weekChart"></div>
+    <div class="lab">Par thème</div>
+    <div class="panel" id="themeProgress"></div>
+    <div class="lab">Exercices</div>
+    <div class="panel" id="skillProgress"></div>
+    <button class="row" id="progressBackupBtn"><span>Sauvegarde<small id="lastBackupHint"></small></span><svg class="i"><use href="#i-next"/></svg></button>
+  </div></main>
+
+  <nav class="tabbar" aria-label="Sections">
+    <button data-tab="azi" aria-current="page"><svg class="i"><use href="#i-azi"/></svg>Aujourd’hui</button>
+    <button data-tab="mots"><svg class="i"><use href="#i-cauta"/></svg>Mots</button>
+    <button data-tab="phrases"><svg class="i"><use href="#i-vorb"/></svg>Phrases</button>
+    <button data-tab="progres"><svg class="i"><use href="#i-prog"/></svg>Progrès</button>
+  </nav>
+</div>
+
+<div class="screen" id="exScreen" hidden>
+  <header class="ex-head">
+    <button class="icon-btn" id="exCloseBtn" aria-label="Fermer l’exercice"><svg class="i"><use href="#i-x"/></svg></button>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <span id="exCount"></span>
+    <button class="icon-btn aa-open" aria-label="Taille du texte">Aa</button>
+  </header>
+  <main class="main"><div class="play" id="card" tabindex="-1"></div></main>
+  <div class="bottombar"><button class="next-btn" id="nextBtnBottom">Suivant</button></div>
+</div>
+
+<div class="sheet-overlay" id="aaOverlay"></div>
+<div class="sheet" id="aaSheet" role="dialog" aria-label="Taille du texte">
+  <div class="sheet-title">Taille du texte</div>
+  <div class="aa-row">
+    <button class="zoom-btn zoom-out-btn" aria-label="Réduire le texte">A−</button>
+    <span class="zoom-percent" role="status"></span>
+    <button class="zoom-btn zoom-in-btn" aria-label="Agrandir le texte">A+</button>
+  </div>
+  <div class="aa-sample"><span lang="ro">Bine ați venit!</span></div>
+  <div class="grid2"><button class="btn-block zoom-reset-btn"><span>Revenir à 100 %</span></button><button class="btn-block paste-highlight" id="aaCloseBtn"><span>Terminé</span></button></div>
+</div>
+
+<div class="sheet sheet-fullscreen" id="phraseSheet" role="dialog" aria-labelledby="phraseTitle">
+  <div class="sheet-header-sticky">
+    <button class="sheet-back-btn-icon" data-close aria-label="Retour"><svg class="i"><use href="#i-back"/></svg></button>
+    <div class="sheet-title" id="phraseTitle"></div>
+    <button class="icon-btn aa-open" aria-label="Taille du texte">Aa</button>
+  </div>
+  <div class="sheet-body-scroll">
+    <button class="restart-btn" id="phraseGo" style="margin-bottom:12px;">S’entraîner avec ces phrases</button>
+    <div class="panel" id="phraseList"></div>
+  </div>
+</div>
+
+<div class="sheet sheet-fullscreen" id="practiceSheet" role="dialog" aria-label="Ce que tu révises">
+  <div class="sheet-header-sticky">
+    <button class="sheet-back-btn-icon" data-close aria-label="Retour"><svg class="i"><use href="#i-back"/></svg></button>
+    <div class="sheet-title">Ce que tu révises</div>
+    <button class="icon-btn aa-open" aria-label="Taille du texte">Aa</button>
+  </div>
+  <div class="sheet-body-scroll">
+    <div class="sheet-section"><div class="sheet-label">Direction</div><div class="chip-row" id="dirChips"></div></div>
+    <div class="sheet-section"><div class="sheet-label">Thèmes, un ou plusieurs</div><div class="chip-row" id="themeChips"></div></div>
+    <div class="sheet-section"><div class="sheet-label">Nouveaux mots par jour</div><div class="chip-row" id="newChips"></div></div>
+  </div>
+</div>
+
+<div class="sheet sheet-fullscreen" id="settingsSheet" role="dialog" aria-label="Réglages">
+  <div class="sheet-header-sticky">
+    <button class="sheet-back-btn-icon" data-close aria-label="Retour"><svg class="i"><use href="#i-back"/></svg></button>
+    <div class="sheet-title">Réglages</div>
+    <button class="icon-btn aa-open" aria-label="Taille du texte">Aa</button>
+  </div>
+  <div class="sheet-body-scroll">
+    <div class="sheet-section">
+      <div class="sheet-label">Langue que tu apprends</div>
+      <div class="lang2">
+        <div class="row" aria-current="true"><span>Le roumain<small>L’application est en français</small></span></div>
+        <a class="row" href="index.html?mode=fr" lang="ro" style="text-decoration:none;"><span>Învăț franceza<small>Aplicația e în română</small></span><svg class="i"><use href="#i-next"/></svg></a>
+      </div>
+      <div class="upload-status">Tu peux changer quand tu veux. Chaque langue garde ses propres progrès.</div>
+    </div>
+    <div class="sheet-section">
+      <div class="sheet-label">Apparence</div>
+      <div class="chip-row"><button class="chip theme-chip" data-theme="light">Clair</button><button class="chip theme-chip" data-theme="dark">Sombre</button></div>
+    </div>
+    <details class="sheet-group" id="voiceGroup">
+      <summary>Voix</summary>
+      <div class="sheet-section">
+        <label class="sheet-label" for="voiceSelectRo">Voix roumaine</label>
+        <select id="voiceSelectRo" class="btn-block" style="width:100%; appearance:none;"><option value="">Recherche des voix…</option></select>
+        <button class="btn-block" id="testVoiceBtn" style="margin-top:8px; width:100%;"><span>Écouter « <span lang="ro">bună ziua</span> »</span><svg class="i"><use href="#i-snd"/></svg></button>
+        <div class="upload-status" id="noVoiceHelp" hidden>Aucune voix roumaine sur cet appareil. Sur Android : Paramètres, puis « Synthèse vocale » (le nom varie selon le téléphone), et télécharge le roumain. Sur iPhone : Réglages, Accessibilité, Contenu énoncé, Voix. Ferme ensuite l’application et rouvre-la.</div>
+      </div>
+      <div class="sheet-section">
+        <label class="sheet-label" for="rate">Vitesse : <span id="rateOut"></span></label>
+        <input type="range" id="rate" min="0.5" max="1.5" step="0.1">
+        <label class="sheet-label" for="vol">Volume : <span id="volOut"></span></label>
+        <input type="range" id="vol" min="0" max="1" step="0.05">
+      </div>
+    </details>
+    <details class="sheet-group" id="dataGroup">
+      <summary>Sauvegarde</summary>
+      <div class="sheet-section">
+        <div class="btn-row">
+          <button class="btn-block" id="backupExportBtn"><span>Enregistrer une sauvegarde</span></button>
+          <button class="btn-block" id="backupImportBtn"><span>Importer et réunir les progrès</span></button>
+          <input type="file" id="backupFileInput" class="file-input" accept=".json">
+        </div>
+        <div class="upload-status">Tes progrès restent sur cet appareil. Le fichier contient les deux langues, sans la clé Claude.</div>
+        <div class="upload-status" id="backupStatus" role="status"></div>
+      </div>
+    </details>
+    <details class="sheet-group">
+      <summary>Aide</summary>
+      <div class="sheet-section help-text">
+        <h3>En bref</h3>
+        <p><b>Aujourd’hui</b> lance la série de mots et les exercices. <b>Mots</b> sert à chercher. <b>Phrases</b> contient des phrases pour dix situations. <b>Progrès</b> montre ton parcours.</p>
+        <h3>Le programme du jour</h3>
+        <p>Un mot revient juste avant que tu risques de l’oublier : plus tu le connais, plus il attend. Seule ta première réponse compte.</p>
+        <h3>Trois genres, un article collé</h3>
+        <p>Le roumain a un masculin, un féminin et un neutre. L’article « le, la » se colle à la fin du mot : <span lang="ro">casă</span>, maison ; <span lang="ro">casa</span>, la maison. Les exercices « L’article à la fin » et « Un, o, două » servent à ça.</p>
+        <h3>Relecture en cours</h3>
+        <p>Les textes roumains et français de cette partie n’ont pas encore été relus par des personnes de langue maternelle. En cas de doute, demande à ton ou ta partenaire.</p>
+      </div>
+    </details>
+    <button class="btn-block" id="installBtn" hidden style="width:100%;"><span>Installer l’application</span></button>
+    <p class="upload-status" id="versionLine"></p>
+  </div>
+</div>
+
+<script>
+  var COMMUN = {
+    prefix: 'boitedefiches_ro_',
+    noRoVoice: 'Aucune voix roumaine sur cet appareil',
+    netVoice: ' · en ligne',
+    warnWrite: 'Tes progrès n’ont pas pu être enregistrés : la mémoire est pleine ou bloquée. Fais une sauvegarde maintenant.',
+    warnRead: 'Une partie des données n’a pas pu être lue. L’original a été gardé à part ; si tu as une sauvegarde, importe-la depuis Réglages, Sauvegarde.'
+  };
+</script>
+<script src="commun.js"></script>
+<script src="roumain-data.js"></script>
+<script src="roumain.js"></script>
+</body>
+</html>

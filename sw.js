@@ -12,6 +12,9 @@ const APP_SHELL = [
   './icon-512-maskable.png',
   './vocab-data.js',
   './commun.js',
+  './roumain.html',
+  './roumain.js',
+  './roumain-data.js',
   './style.css'
 ];
 // Fonturile se salvează separat, fiecare pe cont propriu: dacă vreunul lipsește de pe server,
