@@ -1,15 +1,18 @@
 // prefixul conteaza: pe tomitaro25.github.io stau si alte aplicatii, cu cache-urile lor
 const CACHE_PREFIX = 'boite-de-fiches-';
-const CACHE_NAME = CACHE_PREFIX + 'v53'; // aceeasi versiune ca APP_VERSION din index.html
+const CACHE_NAME = CACHE_PREFIX + 'v54'; // aceeasi versiune ca APP_VERSION din index.html
 // cache:'reload' = direct de pe server; altfel instalarea putea lua fisierele vechi din cache-ul HTTP
 const fresh = (f) => new Request(f, { cache: 'reload' });
 const APP_SHELL = [
   './index.html',
   './manifest.json',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-192-maskable.png',
-  './icon-512-maskable.png',
+  './icoana-192.png',
+  './icoana-512.png',
+  './icoana-192-maskable.png',
+  './icoana-512-maskable.png',
+  './icoana-apple-180.png',
+  './icoana-conversatie-192.png',
+  './favicon-48.png',
   './vocab-data.js',
   './phrases-data.js',
   './france-data.js',

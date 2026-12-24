@@ -21,7 +21,8 @@ Două pagini, fără framework, fără build/bundler, fără dependențe npm la 
 - `lib/xlsx.full.min.js` — SheetJS 0.20.3 (copia npm `@e965/xlsx`), încărcat doar la importul Excel; SHA-256 `cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41`
 - `fonts/` — Jost (titluri, cuvinte) și Figtree (text), variabile, latin + latin-ext, găzduite local
 - `teste/` — testele automate (`./teste/ruleaza.sh`)
-- `icon-*.png` — 4 iconițe (192/512 × regulată/maskable), generate cu Pillow, tema tricoloră (steag francez, benzi verticale — spre deosebire de cel german, orizontal). Sunt încă în stilul dinainte de v44, la fel ca `og-image.png`
+- `icoana-*.png`, `favicon-48.png` — iconițele aplicației (desenul sursă: `icoana.svg`): cutia cu fișe, cu litera „â”, comună francezei și românei.
+- `imagine-franceza.png`, `imagine-roumain.png` — imaginile care apar când trimiți linkul (1200×630).
 
 ## Structuri de date cheie
 
@@ -85,6 +86,13 @@ Fără server necesar — deschide `index.html` direct în browser (unele funcț
 Fișierele modificate se încarcă direct în acest repository (Add file → Upload files → Commit); GitHub Pages redeploy-ează automat în 1-2 minute. `CACHE_NAME` din `sw.js` se incrementează la fiecare livrare, ca service worker-ul să invalideze cache-ul vechi pe dispozitivele cu aplicația deja instalată.
 
 ## Changelog
+
+**v54** — Icoană nouă și imagine nouă pentru link.
+- **Icoana:** o cutie cu fișe, în culorile aplicației. Pe fișă e litera **â**, care există și în *château*, și în „română”; fișele din spate au albastrul de la *le* și rozul de la *la*. Se citește și la 32 de pixeli.
+- **iPhone:** icoană separată, fără colțuri transparente (înainte puteau apărea negre).
+- **Conversația** are icoana ei în meniul de la apăsare lungă.
+- **Linkul trimis** arată un afiș cu Turnul Eiffel pentru franceză; pagina pentru francezi are afișul ei, în franceză.
+- Fișierele au nume noi, ca telefoanele și aplicațiile de mesaje să nu mai folosească imaginile vechi. Aplicațiile deja instalate pot păstra o vreme icoana veche.
 
 **v53** — Conversație: traducător română ⇄ franceză, față în față.
 - **„Conversație”** în fila Vorbește, cu cheia ta Claude. Vorbești sau scrii în română, telefonul spune în franceză și ascultă singur răspunsul, apoi îl arată tradus. Un singur buton mare comută sensul. Preluat din Karteikarten v142–v145.

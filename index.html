@@ -27,8 +27,9 @@
 <meta name="apple-mobile-web-app-title" content="Boîte de Fiches">
 <meta name="theme-color" content="#FFF4E3">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icoana-apple-180.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icoana-192.png">
 <title>La Boîte de Fiches — Français ⇄ Română</title>
 <meta name="description" content="Flashcards gratuite pentru vocabular francez–român, de la A1 la C2: pronunție, jocuri și exerciții cu AI. Merge și offline, instalată ca aplicație.">
 <!-- previzualizarea linkului (WhatsApp, Facebook, Messenger etc.) - imaginea trebuie data ca adresa completa -->
@@ -37,15 +38,15 @@
 <meta property="og:title" content="La Boîte de Fiches — franceză ⇄ română">
 <meta property="og:description" content="Flashcards gratuite pentru vocabular francez–român, de la A1 la C2: pronunție, jocuri și exerciții cu AI. Merge și offline.">
 <meta property="og:url" content="https://tomitaro25.github.io/la-boite-de-fiches/">
-<meta property="og:image" content="https://tomitaro25.github.io/la-boite-de-fiches/og-image.png">
+<meta property="og:image" content="https://tomitaro25.github.io/la-boite-de-fiches/imagine-franceza.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="La Boîte de Fiches — flashcards franceză ⇄ română, A1–C2">
+<meta property="og:image:alt" content="La Boîte de Fiches: Turnul Eiffel desenat și fișa „la tour — turnul”">
 <meta property="og:locale" content="ro_RO">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="La Boîte de Fiches — franceză ⇄ română">
 <meta name="twitter:description" content="Flashcards gratuite pentru vocabular francez–român, de la A1 la C2.">
-<meta name="twitter:image" content="https://tomitaro25.github.io/la-boite-de-fiches/og-image.png">
+<meta name="twitter:image" content="https://tomitaro25.github.io/la-boite-de-fiches/imagine-franceza.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -863,7 +864,7 @@
 <script>
 
 /* Sursa completa e in vocab-data.js (VOCAB_DATA), incarcat separat pentru cache offline curat. */
-const APP_VERSION = 'v53'; // aceeasi versiune ca CACHE_NAME din sw.js
+const APP_VERSION = 'v54'; // aceeasi versiune ca CACHE_NAME din sw.js
 if(typeof VOCAB_DATA === 'undefined'){
   document.getElementById('home').hidden = true; document.getElementById('exScreen').hidden = false; document.body.classList.add('ended');
   document.getElementById('card').innerHTML = '<div class="warning">Vocabularul nu s-a putut încărca. Verifică internetul și reîncarcă pagina; progresul tău e în siguranță.<br><br><button class="restart-btn" id="reloadAppBtn">Reîncarcă</button></div>';
