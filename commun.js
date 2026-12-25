@@ -1,5 +1,5 @@
 /* Cod comun al celor doua pagini: index.html („Invat franceza”) si roumain.html („J'apprends le roumain”).
-   Pagina poate defini inainte `var COMMUN = { prefix, warnWrite, warnRead }`; progresul are chei separate.
+   Pagina poate defini inainte `var COMMUN = { prefix, warnWrite, warnRead, claude }`; progresul are chei separate.
    Functiile de aici folosesc variabilele paginii: wordStats, mistakeIds, newPerDay, dayLog, activeWords()... */
 const CFG = Object.assign({
   prefix: 'boitedefiches_',
@@ -7,7 +7,22 @@ const CFG = Object.assign({
   netVoice: ' · rețea',
   pct: '%',
   warnWrite: 'Progresul nu s-a putut salva: spațiul de stocare e plin sau blocat. Salvează un backup acum.',
-  warnRead: 'O parte din datele salvate nu s-a putut citi. Originalul a fost păstrat separat; dacă ai un backup, importă-l din Setări → Backup și fișiere.'
+  warnRead: 'O parte din datele salvate nu s-a putut citi. Originalul a fost păstrat separat; dacă ai un backup, importă-l din Setări → Backup și fișiere.',
+  claude: {
+    401: 'Cheia API nu e valabilă sau a expirat. Verific-o în „Ajutor — AI”.',
+    credit: 'Nu mai ai credit în contul Anthropic. Adaugă credit în Anthropic Console.',
+    403: 'Contul Anthropic nu permite această cerere (acces refuzat).',
+    404: 'Modelul AI folosit de aplicație nu mai e disponibil. Actualizează aplicația.',
+    413: 'Textul sau imaginea e prea mare. Încearcă ceva mai scurt.',
+    429: 'Prea multe cereri într-un timp scurt. Așteaptă un minut și încearcă din nou.',
+    unreadable: 'Răspunsul de la Claude nu a putut fi citit. Încearcă din nou.',
+    busy: 'Serviciul Claude e supraîncărcat sau indisponibil acum. Încearcă din nou peste câteva minute.',
+    refused: 'Cererea a fost respinsă',
+    timeout: 'Claude nu a răspuns la timp. Încearcă din nou.',
+    offline: 'Fără conexiune la Claude. Verifică internetul și încearcă din nou.',
+    empty: 'Claude a trimis un răspuns gol. Încearcă din nou.',
+    cut: 'Textul e prea lung: răspunsul a fost tăiat la mijloc. Împarte-l în bucăți mai scurte.'
+  }
 }, window.COMMUN);
 const K = (name) => CFG.prefix + name; // cheia de progres a paginii curente
 
@@ -314,7 +329,7 @@ function mergeAiHistory(local, imported){
 }
 const mergeCustomList = (l, i)=> l && l.words.length ? l : i; // lista de pe dispozitiv ramane; altfel, cea din backup
 // setarile: se preiau doar pe un dispozitiv fara progres. Cheia API nu intra NICIODATA in backup.
-const BACKUP_SETTINGS_KEYS = ['prefs', 'voiceURI', 'voiceURIRo', 'theme', 'fontZoom', 'speechRate', 'ttsVolume', 'vpRole', 'scene', 'vulgar', 'convPrefs', 'ro_prefs'].map(k => 'boitedefiches_' + k);
+const BACKUP_SETTINGS_KEYS = ['prefs', 'voiceURI', 'voiceURIRo', 'theme', 'fontZoom', 'speechRate', 'ttsVolume', 'vpRole', 'scene', 'vulgar', 'convPrefs', 'ro_prefs', 'ro_convPrefs'].map(k => 'boitedefiches_' + k);
 // progresul: [validare, gol, combinare], pentru ambele limbi (ro_ = „J'apprends le roumain”)
 const BACKUP_PARTS = {
   boitedefiches_wordStats:     [cleanWordStats, {}, mergeWordStats],
@@ -369,7 +384,7 @@ function emptyLanguages(){
 // preferintele unei limbi se preiau doar daca limba nu are progres; cele comune, doar pe un dispozitiv gol
 function takeBackupSettings(data, empty){
   BACKUP_SETTINGS_KEYS.forEach(key=>{
-    const liber = key === 'boitedefiches_prefs' ? empty.fr : key === 'boitedefiches_ro_prefs' ? empty.ro : empty.fr && empty.ro;
+    const liber = key === 'boitedefiches_prefs' ? empty.fr : /_ro_/.test(key) ? empty.ro : empty.fr && empty.ro;
     if(liber && typeof data[key] === 'string'){ try{ localStorage.setItem(key, data[key]); }catch(err){} }
   });
 }
@@ -452,6 +467,93 @@ function speakRomanian(text, onEndCallback){
     window.speechSynthesis.speak(utter);
     return true;
   }catch(e){ return false; }
+}
+
+/* ---------- Claude, cu cheia utilizatorului (aceeasi in ambele limbi) ---------- */
+const CLAUDE_FAST_MODEL = 'claude-haiku-4-5-20251001';
+function loadClaudeKey(){
+  try{ return localStorage.getItem('boitedefiches_claudeApiKey') || ''; }catch(e){ return ''; }
+}
+function saveClaudeKey(key){
+  try{ localStorage.setItem('boitedefiches_claudeApiKey', key); }catch(e){}
+}
+function stripDelimiterTags(s, tag){
+  return String(s).replace(new RegExp('<[ \\t]*\\/?[ \\t]*' + tag + '[ \\t]*>', 'gi'), '');
+}
+// diacritice cu sedila si cateva scapari cunoscute ale modelului
+function fixRomanianArtifacts(text){
+  return String(text).split('\n').map(line=>{
+    if(/^[ \t]*\[FR\]/.test(line)) return line;
+    if(!/^[ \t]*\[RO\]/.test(line) && !/[ăâîșțşţĂÂÎȘȚŞŢ]/.test(line)) return line;
+    return line.replace(/ş/g, 'ș').replace(/ţ/g, 'ț').replace(/Ş/g, 'Ș').replace(/Ţ/g, 'Ț')
+      .replace(/\bquando\b/g, 'când').replace(/\bQuando\b/g, 'Când').replace(/\bQUANDO\b/g, 'CÂND');
+  }).join('\n');
+}
+const CLAUDE_TIMEOUT_MS = 90000;
+function claudeErrorText(status, msg){
+  const M = CFG.claude;
+  if(status === 400 && /credit|billing/i.test(msg)) return M.credit;
+  if(status < 400) return M.unreadable;
+  if(status >= 500) return M.busy;
+  return M[status] || `${M.refused} (${status}): ${msg}`;
+}
+async function postClaudeMessages(body){
+  const send = async (b) => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(()=> ctrl.abort(), CLAUDE_TIMEOUT_MS);
+    try{
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-api-key': loadClaudeKey(),
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify(b),
+        signal: ctrl.signal
+      });
+      const data = await res.json().catch(err => { if(ctrl.signal.aborted) throw err; return null; });
+      return { ok: res.ok && !!data, status: res.status, data, msg: data?.error?.message || `HTTP ${res.status}` };
+    }catch(err){
+      throw new Error(ctrl.signal.aborted
+        ? CFG.claude.timeout
+        : CFG.claude.offline);
+    }finally{ clearTimeout(timer); }
+  };
+  let res = await send(body);
+  if(!res.ok && (res.status === 429 || res.status === 529)){ // o singura reincercare, dupa o pauza scurta
+    await new Promise(done => setTimeout(done, 2500));
+    res = await send(body);
+  }
+  if(!res.ok && body.temperature !== undefined && res.status === 400 && /temperature/i.test(res.msg)){
+    const { temperature, ...withoutTemp } = body;
+    res = await send(withoutTemp);
+  }
+  if(!res.ok) throw new Error(claudeErrorText(res.status, res.msg));
+  return res.data;
+}
+// Textul complet al raspunsului (primul bloc poate fi de gandire, nu text).
+// Un raspuns gol sau taiat la limita nu trece drept reusit.
+function claudeText(data, allowTruncated){
+  const text = (data?.content || []).map(b => b.type === 'text' ? b.text : '').join('');
+  if(!text.trim()) throw new Error(CFG.claude.empty);
+  if(data.stop_reason === 'max_tokens' && !allowTruncated)
+    throw new Error(CFG.claude.cut);
+  return fixRomanianArtifacts(text);
+}
+function onClickBusy(id, fn){
+  const btn = document.getElementById(id);
+  btn.addEventListener('click', async (e)=>{
+    if(btn.disabled) return;
+    btn.disabled = true;
+    try{ await fn(e); } finally { btn.disabled = false; }
+  });
+}
+async function callClaudeConversation(systemPrompt, messages, maxTokens, temperature, allowTruncated){
+  const body = { model: CLAUDE_FAST_MODEL, max_tokens: maxTokens, system: systemPrompt, messages };
+  if(temperature !== undefined) body.temperature = temperature;
+  return claudeText(await postClaudeMessages(body), allowTruncated);
 }
 
 /* ---------- tema (deschisa/intunecata) ---------- */

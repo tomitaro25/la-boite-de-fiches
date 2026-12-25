@@ -87,6 +87,14 @@ Fișierele modificate se încarcă direct în acest repository (Add file → Upl
 
 ## Changelog
 
+**v55** — Conversația și pentru francezi.
+- **În „J’apprends le roumain”**, fila Phrases: vorbești în franceză, telefonul spune în română și traduce răspunsul. Cu aceeași cheie Claude ca în pagina românească; ecranul „Clé Claude et aide” explică pas cu pas cum se obține.
+- **Altfel decât invers:** alegi „un homme / une femme”, fiindcă *je suis fatigué(e)* sună la fel în franceză, dar în română e *obosit* sau *obosită*; *vous* devine „dumneavoastră”; subiectul omis în română e dedus din verb.
+- **Fără voce românească** pe telefon, textul rămâne mare pe ecran, ca să-l arăți.
+- **Scurtătura „Conversație”** de pe icoană deschide traducătorul în limba aleasă.
+- **Tehnic:** motorul e într-un singur fișier, `conversation.js`, comun celor două pagini; apelul către Claude a trecut în `commun.js`.
+- Testat cu microfon, voce și AI simulate. Textele noi, franceze și românești, așteaptă vorbitori nativi.
+
 **v54** — Icoană nouă și imagine nouă pentru link.
 - **Icoana:** o cutie cu fișe, în culorile aplicației. Pe fișă e litera **â**, care există și în *château*, și în „română”; fișele din spate au albastrul de la *le* și rozul de la *la*. Se citește și la 32 de pixeli.
 - **iPhone:** icoană separată, fără colțuri transparente (înainte puteau apărea negre).

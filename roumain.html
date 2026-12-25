@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.anthropic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <script>
   // tema si limba aleasa, inainte de primul desen
   try{
@@ -112,6 +112,9 @@
   </div></main>
 
   <main class="tab" id="tab-phrases" hidden><div class="tab-in">
+    <button class="go" id="convBtn">Conversation<small>Tu parles français, le téléphone le dit en roumain et traduit la réponse</small></button>
+    <button class="row" id="keyBtn"><span>Clé Claude et aide<small id="keyHint"></small></span><svg class="i"><use href="#i-next"/></svg></button>
+    <div class="lab">Phrases par situation</div>
     <p class="help-text">Des phrases prêtes à dire, et celles que tu vas entendre. Choisis une situation.</p>
     <div class="grid2" id="situations"></div>
     <button class="btn-block" id="allPhrases"><span>Mélanger toutes les phrases</span></button>
@@ -168,6 +171,80 @@
   <div class="sheet-body-scroll">
     <button class="restart-btn" id="phraseGo" style="margin-bottom:12px;">S’entraîner avec ces phrases</button>
     <div class="panel" id="phraseList"></div>
+  </div>
+</div>
+
+<div class="sheet sheet-fullscreen" id="convSheet" role="dialog" aria-label="Conversation">
+  <div class="sheet-header-sticky">
+    <button class="sheet-back-btn-icon" data-close aria-label="Retour"><svg class="i"><use href="#i-back"/></svg></button>
+    <div class="sheet-title">Conversation</div>
+    <button class="icon-btn aa-open" aria-label="Taille du texte">Aa</button>
+  </div>
+  <div class="sheet-body-scroll"><div id="aiConversationView" style="display:flex;">
+    <div class="sheet-section cv-intro">
+      <div class="cv-settings">
+        <button class="chip" id="cvIntroBtn">Bonjour !</button>
+        <button class="chip cv-address" data-address="vous">vous</button>
+        <button class="chip cv-address" data-address="tu">tu</button>
+        <button class="chip" id="cvResetBtn" style="margin-left:auto;" aria-label="Nouvelle conversation">↺ Vider</button>
+      </div>
+      <div class="cv-settings cv-who" role="group" aria-labelledby="cvWho"><span id="cvWho">Je suis</span>
+        <button class="chip cv-gender" data-gender="m">un homme</button>
+        <button class="chip cv-gender" data-gender="f">une femme</button>
+      </div>
+    </div>
+    <div class="cv-log" id="cvLog" aria-live="polite">
+      <div class="cv-empty" id="cvEmpty">
+        Le micro est ouvert : parle en français ou écris. Appuie sur le grand bouton : le téléphone le dit en roumain, puis écoute la réponse.<br><br>
+        Quand la personne a fini, appuie de nouveau : tu vois la traduction et tu peux répondre. « Bonjour ! » explique en roumain que tu traduis avec ton téléphone.
+      </div>
+    </div>
+    <div class="cv-dock" id="cvDock">
+      <div class="cv-state" id="cvState" role="status"></div>
+      <div class="cv-live" id="cvLive" lang="ro" style="display:none;"></div>
+      <textarea id="cvText" aria-label="Ce que tu veux dire, en français" class="cv-input" rows="2" placeholder="Parle ou écris en français…"></textarea>
+      <button class="cv-main-btn" id="cvMainBtn"><span>Écouter le roumain</span></button>
+      <div class="cv-small">
+        <button class="cv-small-btn" id="cvClearBtn">✕ Effacer</button>
+        <button class="cv-small-btn" id="cvReadToggle">Lire en français : non</button>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<div class="sheet sheet-fullscreen" id="keySheet" role="dialog" aria-label="Clé Claude et aide">
+  <div class="sheet-header-sticky">
+    <button class="sheet-back-btn-icon" data-close aria-label="Retour"><svg class="i"><use href="#i-back"/></svg></button>
+    <div class="sheet-title">Clé Claude et aide</div>
+    <button class="icon-btn aa-open" aria-label="Taille du texte">Aa</button>
+  </div>
+  <div class="sheet-body-scroll">
+    <div class="sheet-section">
+      <p class="help-text">Tout le reste de l’application est gratuit. Seule la conversation passe par Claude, avec ta propre clé : tu paies quelques centimes à Anthropic, rien à l’application.</p>
+      <label class="sheet-label" for="keyInput">Ta clé Claude (elle commence par <span style="white-space:nowrap">« sk-ant- »</span>)</label>
+      <div style="display:flex; gap:8px;">
+        <input type="password" id="keyInput" class="btn-block" style="flex:1; min-width:0;" placeholder="sk-ant-..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button class="btn-block" id="keyShow" type="button">Afficher</button>
+      </div>
+      <button class="btn-block paste-highlight" id="keyTest" style="margin-top:8px; width:100%;"><span>Tester la connexion</span></button>
+      <button class="btn-block" id="keyDelete" style="margin-top:8px; width:100%;"><span>Effacer la clé de cet appareil</span></button>
+      <div class="upload-status" id="keyStatus" role="status"></div>
+      <button class="restart-btn" id="keyGo" hidden style="margin-top:8px;">Ouvrir la conversation</button>
+    </div>
+    <div class="help-text">
+      <h3>Comment obtenir la clé</h3>
+      <p>1. Va sur <b>platform.claude.com</b> et crée un compte. Il est distinct de l’abonnement claude.ai.<br>
+      2. Dans « Billing », ajoute du crédit. 5 $ suffisent pour des milliers de traductions courtes.<br>
+      3. Fixe une limite de dépense mensuelle.<br>
+      4. Dans « API keys », choisis « Create key », de préférence valable 30 jours.<br>
+      5. Copie la clé tout de suite (elle ne s’affiche qu’une fois) et colle-la ci-dessus.</p>
+      <p>Utilise une clé réservée à cette application. Elle est enregistrée sans chiffrement dans le navigateur, seulement sur cet appareil, et n’entre jamais dans la sauvegarde. C’est la même clé dans les deux langues de l’application.</p>
+      <h3>Pendant la conversation</h3>
+      <p>C’est toi qui tiens le téléphone, pas l’autre personne. Si tu vois « ⚠ peut-être mal compris », demande à la personne de répéter. Chez le médecin, à la police ou pour signer un document, ne compte pas uniquement sur cette traduction : Claude peut se tromper.</p>
+      <p>Choisis « vous » avec les beaux-parents et les inconnus, sauf s’ils te proposent le « tu ». Indique aussi si c’est un homme ou une femme qui parle français : en roumain, « je suis fatigué » et « je suis fatiguée » ne se disent pas pareil.</p>
+      <h3>Vie privée</h3>
+      <p>Préviens la personne que tu traduis avec ton téléphone : sa voix passe par la dictée du navigateur (Google ou Apple) et le texte par Claude (Anthropic). N’envoie pas les données personnelles des autres.</p>
+    </div>
   </div>
 </div>
 
@@ -234,7 +311,7 @@
       <summary>Aide</summary>
       <div class="sheet-section help-text">
         <h3>En bref</h3>
-        <p><b>Aujourd’hui</b> lance la série de mots et les exercices. <b>Mots</b> sert à chercher. <b>Phrases</b> contient des phrases pour dix situations. <b>Progrès</b> montre ton parcours.</p>
+        <p><b>Aujourd’hui</b> lance la série de mots et les exercices. <b>Mots</b> sert à chercher. <b>Phrases</b> contient des phrases pour dix situations et la <b>Conversation</b> : le téléphone traduit entre toi et ta famille roumaine. <b>Progrès</b> montre ton parcours.</p>
         <h3>Le programme du jour</h3>
         <p>Un mot revient juste avant que tu risques de l’oublier : plus tu le connais, plus il attend. Seule ta première réponse compte.</p>
         <h3>Trois genres, un article collé</h3>
@@ -255,11 +332,27 @@
     netVoice: ' · en ligne',
     pct: ' %',
     warnWrite: 'Tes progrès n’ont pas pu être enregistrés : la mémoire est pleine ou bloquée. Fais une sauvegarde maintenant.',
-    warnRead: 'Une partie des données n’a pas pu être lue. L’original a été gardé à part ; si tu as une sauvegarde, importe-la depuis Réglages, Sauvegarde.'
+    warnRead: 'Une partie des données n’a pas pu être lue. L’original a été gardé à part ; si tu as une sauvegarde, importe-la depuis Réglages, Sauvegarde.',
+    claude: {
+      401: 'La clé n’est pas valide ou a expiré. Vérifie-la dans « Clé Claude et aide ».',
+      credit: 'Il n’y a plus de crédit sur ton compte Anthropic. Ajoutes-en sur platform.claude.com.',
+      403: 'Ton compte Anthropic n’autorise pas cette demande (accès refusé).',
+      404: 'Le modèle utilisé par l’application n’est plus disponible. Mets l’application à jour.',
+      413: 'Le texte est trop long. Essaie plus court.',
+      429: 'Trop de demandes en peu de temps. Attends une minute et réessaie.',
+      unreadable: 'La réponse de Claude n’a pas pu être lue. Réessaie.',
+      busy: 'Claude est surchargé ou indisponible. Réessaie dans quelques minutes.',
+      refused: 'Demande refusée',
+      timeout: 'Claude n’a pas répondu à temps. Réessaie.',
+      offline: 'Pas de connexion avec Claude. Vérifie internet et réessaie.',
+      empty: 'Claude a envoyé une réponse vide. Réessaie.',
+      cut: 'Le texte est trop long : la réponse a été coupée. Essaie en plusieurs fois.'
+    }
   };
 </script>
 <script src="commun.js"></script>
 <script src="roumain-data.js"></script>
 <script src="roumain.js"></script>
+<script src="conversation.js"></script>
 </body>
 </html>
